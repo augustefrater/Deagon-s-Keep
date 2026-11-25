@@ -1,0 +1,27 @@
+# Hooks Git installés automatiquement par 'npm install' à la racine
+
+pre-commit:
+  jobs:
+    # C#: formatage rapide (espaces, indentations) des seuls fichiers indexés
+    # Les règles de style et les analyseurs sont vérifiés en CI
+    - name: dotnet-format
+      root: 'apps/server/'
+      glob: '*.cs'
+      run: dotnet format whitespace --folder --include {staged_files}
+      stage_fixed: true
+    
+    # Web: ESLint corrige d'abord, Prettier formate ensuite (dans cet ordre)
+    - name: eslint
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs}'
+      run: npx eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+    
+    - name: prettier
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml}'
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: npx --no -- commitlint --edit {1}

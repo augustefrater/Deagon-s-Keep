@@ -1,0 +1,48 @@
+# Avec le squash merge, le titre de la PR devient le commit sur main, c'est donc lui qu'on vérifie (Conventional Commits)
+# name: Titre de PR
+
+on:
+    pull_request:
+        types: [opened, edited, synchronize, reopened]
+
+permissions:
+    pull-requests: read
+
+jobs:
+    titre:
+        name: Titre de PR
+        runs-on: ubuntu-latest
+        steps:
+            - uses: amannn/action-semantic-pull-request@v6
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              with:
+                types: |
+                    build
+                    chore
+                    ci
+                    docs
+                    feat
+                    fix
+                    perf
+                    refactor
+                    revert
+                    style
+                    test
+                # Identique à 'scope-enum' dans commitlint.config.js
+                scopes: |
+                    server
+                    web
+                    mobile
+                    api-client
+                    design-tokens
+                    data
+                    docs
+                    ci
+                    deps
+                    deps-dev
+                    repo
+                requireScope: false
+                subjectPattern: ^[a-z0-9].*$
+                subjectPatternError: |
+                    La description " {subject } " doit commencer par une minuscule.
