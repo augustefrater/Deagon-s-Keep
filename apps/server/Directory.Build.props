@@ -1,7 +1,33 @@
 <Project>
   <!-- See https://aka.ms/dotnet/msbuild/customize for more details on customizing your build -->
   <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
 
+    <!-- Analyseurs .NET : jeu de règles "recommandé" de la dernière version -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Les règles de style IDExxxx de .editorconfig sont vérifiées au build -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Nécessaire pour que IDE0005 (using inutiles) remonte au build -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- ... sans exiger de commentaire XML sur chaque membre public -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Lockfile NuGet (packages.lock.json) par projet, à commiter -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <!--
+    En CI uniquement (GitHub Actions définit CI=true) :
+    tout avertissement devient une erreur, et la restauration échoue
+    si le lockfile n'est pas à jour.
+    En local, les avertissements restent des avertissements.
+  -->
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <RestoreLockedMode>true</RestoreLockedMode>
 
   </PropertyGroup>
 </Project>

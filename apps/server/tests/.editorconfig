@@ -1,0 +1,5 @@
+# Complère le editorconfig de la racine pour les projets de tests uniquement
+
+[*.cs]
+# Authorize les noms de tests avec underscores: Methode_Condition_Resultat
+dotnet_diagnostic.CA1707.severity = none
