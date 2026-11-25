@@ -1,0 +1,34 @@
+# Texte: Git normalise en LF dans le dépôt et à l'extraction,
+# y compris sous Windows (évite les faux échecs de formatage en CI).
+* text=auto eol=lf
+
+# Scripts Windows: CRLF obligatoire pour cmd.exe
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Solution VS historique: VS la réécrit en CRLF
+*.sln text eol=crlf
+
+# Binaires: jamais de conversion ni de diff texte
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.mp3   binary
+*.ogg   binary
+*.wav   binary
+*.zip   binary
+*.jar   binary
+*.keystore  binary
+
+# Fichiers générés: repliés par défaut dans les diffs de PR sur Github
+package-lock.json       linguist-generated=true
+**/packages.lock.json   linguist-generated=true
+**/Migrations/*.cs      linguist-generated=true
