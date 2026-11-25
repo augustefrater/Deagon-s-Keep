@@ -1,0 +1,15 @@
+# node_modules est ignoré par défaut
+
+package-lock.json
+**/dist/
+**/coverage/
+
+# Formaté par dotnet Formaté
+apps/server/
+
+# En attente de l'ADR mobile
+apps/mobile/
+
+# Données importées ou générées, pas de reformatage
+data/srd/
+packages/api-client/src/generated/
