@@ -8,62 +8,74 @@
  * jamais la palette brute. Chaque couple texte/fond sémantique est vérifié par
  * `contrast.test.ts` (WCAG 2.2 AA : 4,5:1 pour le texte, 3:1 pour les éléments d'interface).
  *
- * Valeurs provisoires : à aligner sur la maquette Figma (les noms des jetons restent stables).
+ * Couleurs relevées sur la maquette Figma (bleu roi, fonds presque noirs, accents jaunes).
+ * Nuances `hover`/`pressed` et couleurs d'état ajoutées pour l'interface.
  */
 
 export const palette = {
-  night: {
-    950: '#0A1224',
-    900: '#101A33',
-    800: '#18264A',
-    700: '#22345F',
-    600: '#2F4578',
-    400: '#7186B8',
-    200: '#B4C0DE',
-    50: '#EEF1F8',
+  /** Fonds et textes neutres (maquette Figma) */
+  neutral: {
+    950: '#161616',
+    800: '#333333',
+    500: '#8C8C8C',
+    300: '#D9D9D9',
+    0: '#FFFFFF',
   },
-  gold: {
-    300: '#FFE08A',
-    400: '#F7C948',
-    500: '#E0AC1F',
+  /** Bleu roi des en-têtes et panneaux (maquette Figma) */
+  blue: {
+    900: '#001763',
+    800: '#001F84',
+    700: '#0028A8',
   },
+  /** Jaune des accents (maquette Figma) */
+  yellow: {
+    400: '#D5DD00',
+    300: '#E4EA4D',
+    500: '#B8BF00',
+  },
+  /** Turquoise du logo (maquette Figma), décoratif */
+  teal: { 400: '#5BBAB6' },
   red: { 300: '#FF9A90' },
   green: { 300: '#7EE2A8' },
 } as const;
 
 export const color = {
   bg: {
-    canvas: palette.night[950],
-    surface: palette.night[900],
-    raised: palette.night[800],
-    hover: palette.night[700],
+    canvas: palette.neutral[950],
+    surface: palette.blue[900],
+    raised: palette.blue[800],
+    hover: palette.blue[700],
   },
   text: {
-    primary: palette.night[50],
-    secondary: palette.night[200],
-    onAccent: palette.night[950],
+    primary: palette.neutral[0],
+    secondary: palette.neutral[300],
+    onAccent: palette.neutral[950],
     danger: palette.red[300],
     success: palette.green[300],
   },
   accent: {
-    default: palette.gold[400],
-    hover: palette.gold[300],
-    pressed: palette.gold[500],
+    default: palette.yellow[400],
+    hover: palette.yellow[300],
+    pressed: palette.yellow[500],
   },
   border: {
     /** Bordure décorative (séparateurs), non soumise au contraste 3:1 */
-    subtle: palette.night[700],
+    subtle: palette.neutral[800],
     /** Contour d'un champ ou d'un contrôle : contraste 3:1 obligatoire (WCAG 1.4.11) */
-    strong: palette.night[400],
+    strong: palette.neutral[500],
   },
   focus: {
-    ring: palette.gold[300],
+    ring: palette.yellow[400],
+  },
+  brand: {
+    logo: palette.teal[400],
   },
 } as const;
 
 export const font = {
   family: {
     body: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    /** Provisoire : la maquette utilise une police à empattements en petites capitales */
     heading: "Georgia, 'Times New Roman', serif",
     mono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace",
   },

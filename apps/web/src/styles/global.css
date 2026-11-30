@@ -28,6 +28,7 @@ h1,
 h2,
 h3 {
   font-family: var(--dk-font-family-heading);
+  font-variant-caps: small-caps; /* comme la maquette Figma */
   line-height: var(--dk-font-line-height-tight);
   margin: 0 0 var(--dk-space-4);
 }
