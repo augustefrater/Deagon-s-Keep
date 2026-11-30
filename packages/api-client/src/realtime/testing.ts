@@ -17,9 +17,12 @@ export class FakeConnection implements RealtimeConnection {
   private reconnected: ((id?: string) => void)[] = [];
   private closed: ((error?: Error) => void)[] = [];
 
+  /** Résultat de `start()` : à remplacer pour simuler un serveur lent ou injoignable. */
+  startResult: () => Promise<void> = () => Promise.resolve();
+
   start() {
     this.started = true;
-    return Promise.resolve();
+    return this.startResult();
   }
 
   stop() {

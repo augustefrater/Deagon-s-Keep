@@ -120,6 +120,20 @@ describe('createSessionSync', () => {
     expect(onError).toHaveBeenCalledWith(refusal);
   });
 
+  it('ne signale plus rien après l’arrêt, même si la connexion échoue ensuite', async () => {
+    const { connection, sync, statuses, onError } = setup();
+    let failStart!: (error: Error) => void;
+    connection.startResult = () => new Promise((_, reject) => (failStart = reject));
+
+    const started = sync.start();
+    await sync.stop();
+    failStart(new Error('Not Found'));
+    await started;
+
+    expect(statuses).toEqual(['connecting', 'idle']);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('se désabonne de tous les messages à l’arrêt', async () => {
     const { connection, sync, statuses } = setup();
     connection.invokeResult = () => Promise.resolve(snapshot(1));

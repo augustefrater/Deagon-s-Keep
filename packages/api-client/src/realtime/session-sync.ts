@@ -87,6 +87,7 @@ export function createSessionSync<A extends Audience>({
       setStatus('live');
     } catch (error) {
       joining = false;
+      if (stopped) return;
       setStatus('disconnected');
       onError?.(error);
     }
@@ -112,18 +113,23 @@ export function createSessionSync<A extends Audience>({
       try {
         await connection.start();
       } catch (error) {
+        // Arrêtée pendant la connexion (démontage, double effet du StrictMode) : silence,
+        // sinon une ancienne synchronisation écraserait l'état de la nouvelle
+        if (stopped) return;
         setStatus('disconnected');
         onError?.(error);
         return;
       }
+      if (stopped) return;
       await join();
     },
 
     async stop() {
       stopped = true;
       handlers.forEach(([type, handler]) => connection.off(type, handler));
-      await connection.stop();
+      // Statut publié avant d'attendre : après cet appel, plus rien n'est signalé
       setStatus('idle');
+      await connection.stop();
     },
   };
 }
