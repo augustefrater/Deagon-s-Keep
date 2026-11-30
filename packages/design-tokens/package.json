@@ -1,0 +1,14 @@
+{
+  "name": "@dragons-keep/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Couleurs, typographie et espacements de la charte Dragon's Keep, sans dépendance au DOM (web et mobile)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

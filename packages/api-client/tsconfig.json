@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM uniquement pour les types de fetch/Response, aussi présents dans React Native.
+    // Le code de ce paquet n'utilise ni window ni document.
+    "lib": ["ES2023", "DOM"],
+    "types": []
+  },
+  "include": ["src"]
+}

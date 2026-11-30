@@ -480,3 +480,14 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# --- Front-end (npm workspaces) ---
+# Paquets npm du monorepo : annule la règle NuGet "**/[Pp]ackages/*" ci-dessus
+!/packages/*
+dist/
+coverage/
+playwright-report/
+blob-report/
+playwright/.cache/
+.env.local
+.env.*.local

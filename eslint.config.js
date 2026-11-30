@@ -9,54 +9,54 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-    globalIgnores([
-        '**/dist/',
-        '**/coverage/',
-        'apps/server/',
-        // en attente de l'ADR mobile
-        'apps/mobile/',
-        // Client généré depuis OpenAPI
-        'packages/api-client/src/generated',
-    ]),
+  globalIgnores([
+    '**/dist/',
+    '**/coverage/',
+    'apps/server/',
+    // en attente de l'ADR mobile
+    'apps/mobile/',
+    // Client généré depuis OpenAPI
+    'packages/api-client/src/generated',
+  ]),
 
-    // TypeScript: règles qui utilisent les types (chaque fichier trouve son tsconfig le plus proche)
-    {
-        files: ['**/*.{ts,tsx}'],
-        extends: [
-            js.configs.recommended,
-            tseslint.configs.recommendedTypeChecked,
-            tseslint.configs.stylisticTypeChecked,
-        ],
-        languageOptions: {
-            parserOptins: {
-                projectService: true,
-                tsconfigRootDir: import.meta.dirname,
-            },
-        },
+  // TypeScript: règles qui utilisent les types (chaque fichier trouve son tsconfig le plus proche)
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommendedTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
+  },
 
-    // React (web): hooks, rechargement à chaud de Vite, accessibilité (WCAG, bloc 03-A)
-    {
-        files: ['apps/web/**/*.{ts,tsx}'],
-        extends: [
-            reactHooks.configs.flat.recommended,
-            reactRefresh.configs.vite,
-            jsxA11y.flatConfigs.strict,
-        ],
-        languageOptions: {
-            globals: globals.browser,
-        },
+  // React (web): hooks, rechargement à chaud de Vite, accessibilité (WCAG, bloc 03-A)
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    extends: [
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+      jsxA11y.flatConfigs.strict,
+    ],
+    languageOptions: {
+      globals: globals.browser,
     },
+  },
 
-    // Fichiers JS de configuration (eslint.config.js, commitlint.config.js, vite.config.js...)
-    {
-        files: ['**/*.{js,mjs,cjs}'],
-        extends: [js.configs.recommended],
-        languageOptions: {
-            globals: globals.node,
-        },
+  // Fichiers JS de configuration (eslint.config.js, commitlint.config.js, vite.config.js...)
+  {
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
     },
+  },
 
-    // Toujours en dernier: désactive les règles de mise en forme gérées par Prettier
-    prettier,
+  // Toujours en dernier: désactive les règles de mise en forme gérées par Prettier
+  prettier,
 ]);
