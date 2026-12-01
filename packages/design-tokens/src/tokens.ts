@@ -1,0 +1,131 @@
+/**
+ * Source unique de la charte graphique (bleu nuit et jaune).
+ *
+ * Les valeurs sont en TypeScript, et non en CSS, pour être partagées avec l'application mobile.
+ * Le web les expose en variables CSS (voir `toCssVariables`).
+ *
+ * Règle : les composants n'utilisent que les jetons sémantiques (`color.bg.surface`...),
+ * jamais la palette brute. Chaque couple texte/fond sémantique est vérifié par
+ * `contrast.test.ts` (WCAG 2.2 AA : 4,5:1 pour le texte, 3:1 pour les éléments d'interface).
+ *
+ * Couleurs relevées sur la maquette Figma (bleu roi, fonds presque noirs, accents jaunes).
+ * Nuances `hover`/`pressed` et couleurs d'état ajoutées pour l'interface.
+ */
+
+export const palette = {
+  /** Fonds et textes neutres (maquette Figma) */
+  neutral: {
+    950: '#161616',
+    800: '#333333',
+    500: '#8C8C8C',
+    300: '#D9D9D9',
+    0: '#FFFFFF',
+  },
+  /** Bleu roi des en-têtes et panneaux (maquette Figma) */
+  blue: {
+    900: '#001763',
+    800: '#001F84',
+    700: '#0028A8',
+  },
+  /** Jaune des accents (maquette Figma) */
+  yellow: {
+    400: '#D5DD00',
+    300: '#E4EA4D',
+    500: '#B8BF00',
+  },
+  /** Turquoise du logo (maquette Figma), décoratif */
+  teal: { 400: '#5BBAB6' },
+  red: { 300: '#FF9A90' },
+  green: { 300: '#7EE2A8' },
+} as const;
+
+export const color = {
+  bg: {
+    canvas: palette.neutral[950],
+    surface: palette.blue[900],
+    raised: palette.blue[800],
+    hover: palette.blue[700],
+  },
+  text: {
+    primary: palette.neutral[0],
+    secondary: palette.neutral[300],
+    onAccent: palette.neutral[950],
+    danger: palette.red[300],
+    success: palette.green[300],
+  },
+  accent: {
+    default: palette.yellow[400],
+    hover: palette.yellow[300],
+    pressed: palette.yellow[500],
+  },
+  border: {
+    /** Bordure décorative (séparateurs), non soumise au contraste 3:1 */
+    subtle: palette.neutral[800],
+    /** Contour d'un champ ou d'un contrôle : contraste 3:1 obligatoire (WCAG 1.4.11) */
+    strong: palette.neutral[500],
+  },
+  focus: {
+    ring: palette.yellow[400],
+  },
+  brand: {
+    logo: palette.teal[400],
+  },
+} as const;
+
+export const font = {
+  family: {
+    body: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    /** Provisoire : la maquette utilise une police à empattements en petites capitales */
+    heading: "Georgia, 'Times New Roman', serif",
+    mono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace",
+  },
+  /** En rem, pour respecter le zoom et la taille de police choisie par l'utilisateur */
+  size: {
+    sm: '0.875rem',
+    md: '1rem',
+    lg: '1.25rem',
+    xl: '1.5rem',
+    '2xl': '2rem',
+  },
+  weight: {
+    regular: '400',
+    bold: '700',
+  },
+  lineHeight: {
+    tight: '1.2',
+    body: '1.5',
+  },
+} as const;
+
+export const space = {
+  0: '0',
+  1: '0.25rem',
+  2: '0.5rem',
+  3: '0.75rem',
+  4: '1rem',
+  6: '1.5rem',
+  8: '2rem',
+  12: '3rem',
+} as const;
+
+export const radius = {
+  sm: '0.25rem',
+  md: '0.5rem',
+  full: '9999px',
+} as const;
+
+export const size = {
+  /** Cible tactile minimale : WCAG 2.5.8 exige 24px, on vise 44px pour le confort */
+  touchTarget: '2.75rem',
+  focusRingWidth: '3px',
+} as const;
+
+export const motion = {
+  /** Mis à 0 par la feuille globale quand prefers-reduced-motion est actif */
+  duration: {
+    fast: '120ms',
+    normal: '200ms',
+  },
+} as const;
+
+export const tokens = { color, font, space, radius, size, motion } as const;

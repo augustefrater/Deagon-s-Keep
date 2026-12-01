@@ -6,28 +6,28 @@
 //      build, chore, cli, docs, feat, fix, perf, refactor, revert, style, test
 
 export default {
-    extends: ['@commitlink/config-conventional'],
-    rules: {
-        // La portée est facultative, mais si elle est présente elle doit être dans cette liste
-        // Garder cette liste identique à 'scopes' dans .github/workflow/pr-title.yml
-        'scope-enum': [
-            2,
-            'always',
-            [
-                'server',
-                'web',
-                'mobile',
-                'api-client',
-                'design-tokens',
-                'data',
-                'docs',
-                'ci',
-                'deps',
-                'deps-dev',
-                'repo',
-            ],
-        ],
-        // Lignes longues tolérées dans le corps (URL, traces d'erreur...): simple avertissement
-        'body-max-line-length': [1, 'always', 100],
-    },
+  extends: ['@commitlint/config-conventional'],
+  rules: {
+    // La portée est facultative, mais si elle est présente elle doit être dans cette liste
+    // Garder cette liste identique à 'scopes' dans .github/workflow/pr-title.yml
+    'scope-enum': [
+      2,
+      'always',
+      [
+        'server',
+        'web',
+        'mobile',
+        'api-client',
+        'design-tokens',
+        'data',
+        'docs',
+        'ci',
+        'deps',
+        'deps-dev',
+        'repo',
+      ],
+    ],
+    // Lignes longues tolérées dans le corps (URL, traces d'erreur...): simple avertissement
+    'body-max-line-length': [1, 'always', 100],
+  },
 };
