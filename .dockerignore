@@ -1,0 +1,7 @@
+# Contexte de build Docker = racine du dépôt (voir docker-compose.yml).
+# On exclut les sorties de build locales (sinon elles écrasent celles de l'image) et les secrets.
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.env
