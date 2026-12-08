@@ -1,41 +1,72 @@
+using DragonsKeep.Api.Account;
+using DragonsKeep.Api.Auth;
+using DragonsKeep.Api.OpenApi;
+using DragonsKeep.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddBearerSecurity());
+
+// Toutes les erreurs (400, 401, 404, 500...) sont renvoyées au format standard ProblemDetails (RFC 9457).
+builder.Services.AddProblemDetails();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    // Un champ non nullable absent ou null dans le JSON reçu donne un 400,
+    // au lieu d'un null qui passerait inaperçu jusqu'à une NullReferenceException.
+    options.SerializerOptions.RespectNullableAnnotations = true;
+    options.SerializerOptions.RespectRequiredConstructorParameters = true;
+});
+
+builder.Services.AddAppDatabase();
+builder.Services.AddAppAuthentication();
+
+// Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
+// Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.
+// L'application mobile, client natif, n'est pas soumise à CORS.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Activé en développement et dans le conteneur de démo uniquement (Database__MigrateOnStartup=true).
+// En production, les migrations sont appliquées explicitement, avant le déploiement.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // En développement, les Minimal APIs lèvent une BadHttpRequestException pour un corps JSON invalide
+    // (en production, elles répondent 400 directement) : on garde son code (400) au lieu d'un 500.
+    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError,
+});
+// Donne un corps ProblemDetails aux réponses d'erreur vides (ex. 401 sans jeton).
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // Swagger UI sur /swagger, alimenté par le document OpenAPI généré par ASP.NET Core.
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Dragon's Keep API"));
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.MapAuthEndpoints();
+app.MapAccountEndpoints();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
-app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+await app.RunAsync();

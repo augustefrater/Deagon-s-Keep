@@ -1,1 +1,44 @@
-## project docker compose
+# Environnement local complet : `cp .env.example .env` puis `docker compose up --build`.
+# Les identifiants viennent de .env (jamais commité), documenté dans .env.example.
+
+services:
+  postgres:
+    # Version majeure épinglée : une montée de version de PostgreSQL est un changement explicite.
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?copier .env.example en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?copier .env.example en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copier .env.example en .env}
+    ports:
+      # Exposé sur la machine hôte pour `dotnet run`, `dotnet ef` et psql.
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      # Depuis PostgreSQL 18, le volume se monte sur /var/lib/postgresql (et non plus .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # GSS Encryption Mode=Disable : l'image chiseled n'a pas Kerberos (libgssapi), qu'on n'utilise pas ;
+      # sans cela, Npgsql tente de le charger à chaque connexion et logge une erreur.
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      # Conteneur de dev / démo : les migrations s'appliquent au démarrage.
+      Database__MigrateOnStartup: 'true'
+      # Origine du front web autorisée par CORS (le front n'est pas servi par l'API).
+      Cors__AllowedOrigins__0: ${WEB_ORIGIN:-http://localhost:5173}
+    ports:
+      - '${API_PORT:-8080}:8080'
+
+volumes:
+  postgres-data:

@@ -1,6 +1,33 @@
-@DragonsKeep.Api_HostAddress = http://localhost:5001
+# Requêtes de test (VS Code REST Client, Rider, Visual Studio). Swagger UI : {{host}}/swagger
+@host = http://localhost:5001
+@accessToken = paste-the-accessToken-from-login-here
 
-GET {{DragonsKeep.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Créer un compte
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-###
+{ "email": "demo@example.test", "password": "demo-password", "displayName": "Demo" }
+
+### Se connecter (renvoie accessToken et refreshToken)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@example.test", "password": "demo-password" }
+
+### Mon compte
+GET {{host}}/api/account
+Authorization: Bearer {{accessToken}}
+
+### Changer le nom affiché
+PATCH {{host}}/api/account
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "displayName": "Demo renamed" }
+
+### Supprimer le compte
+DELETE {{host}}/api/account
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "demo-password" }
