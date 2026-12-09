@@ -30,6 +30,8 @@ copiez `.env.example` en `.env.local`.
 | `npm run dev`                       | Serveur de développement avec rechargement à chaud       |
 | `npm test`                          | Tous les tests unitaires et de composants (Vitest)       |
 | `npm run test:e2e`                  | Parcours clavier et audit axe dans Chromium (Playwright) |
+| `npm run test:server`               | Tests du serveur .NET (`dotnet test`, Docker démarré)    |
+| `npm run test:all`                  | Tous les tests : unitaires, e2e, puis serveur            |
 | `npm run lint`                      | ESLint, dont les règles d'accessibilité `jsx-a11y`       |
 | `npm run typecheck`                 | Vérification des types de tous les paquets               |
 | `npm run build -w apps/web`         | Build de production dans `apps/web/dist`                 |

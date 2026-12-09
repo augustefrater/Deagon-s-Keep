@@ -15,7 +15,7 @@ Il complète les ADR-003 (React + Vite), ADR-004 (PixiJS) et ADR-005 (SignalR).
 | Formulaires            | React Aria (`Form`, `TextField`, `validate`)  | Erreurs reliées aux champs et annoncées ; une bibliothèque dédiée seulement si besoin  |
 | Carte                  | PixiJS 8 + `@pixi/react` 8                    | ADR-004 ; chargée à la demande, hors du bundle principal                               |
 | Styles                 | CSS global + variables `--dk-*`               | Jetons de `@dragons-keep/design-tokens`, partagés avec le mobile                       |
-| Tests                  | Vitest, Testing Library, axe-core, Playwright | ADR-003 ; une seule commande : `npm test` (et `npm run test:e2e`)                      |
+| Tests                  | Vitest, Testing Library, axe-core, Playwright | ADR-003 ; tout le projet en une commande : `npm run test:all`                          |
 
 ## Paquets
 
