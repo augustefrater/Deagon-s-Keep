@@ -10,8 +10,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// jsdom n'implémente pas matchMedia (utilisé par usePrefersReducedMotion et React Aria)
-if (!('matchMedia' in window)) {
+// jsdom ne fournit pas matchMedia (la propriété existe mais vaut undefined).
+// Utilisé par usePrefersReducedMotion, React Aria et le panneau de filtres.
+if (typeof window.matchMedia !== 'function') {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn((query: string) => ({
