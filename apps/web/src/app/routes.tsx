@@ -25,10 +25,11 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePage />, handle: handle('Accueil') },
           {
+            // Accueil, connexion, inscription : un joueur connecté est envoyé vers ses campagnes
             element: <GuestOnly />,
             children: [
+              { index: true, element: <HomePage />, handle: handle('Accueil') },
               { path: 'connexion', element: <LoginPage />, handle: handle('Connexion') },
               { path: 'inscription', element: <RegisterPage />, handle: handle('Inscription') },
             ],

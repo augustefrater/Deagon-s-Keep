@@ -123,8 +123,10 @@ describe('déconnexion', () => {
   it('ferme la session depuis le menu du compte', async () => {
     const user = userEvent.setup();
     authStore.setState({ status: 'authenticated', account, accessToken: 'a', expiresAt: Infinity });
-    renderApp('/');
+    const { router } = renderApp('/');
 
+    // L'accueil renvoie un joueur connecté vers ses campagnes
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campagnes'));
     await user.click(await screen.findByRole('button', { name: 'Compte de Ysolde' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }));
 

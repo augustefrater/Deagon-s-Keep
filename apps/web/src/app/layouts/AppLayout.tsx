@@ -33,7 +33,7 @@ export function AppLayout() {
   );
 }
 
-/** Pages réservées aux visiteurs (connexion, inscription) : un joueur connecté est renvoyé. */
+/** Pages réservées aux visiteurs (accueil, connexion, inscription) : un joueur connecté est renvoyé. */
 export function GuestOnly() {
   const status = useAuth((state) => state.status);
   const target = useRedirectTarget();

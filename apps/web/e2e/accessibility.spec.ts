@@ -14,7 +14,7 @@ async function expectNoAxeViolations(page: Page) {
 test.describe('accueil', () => {
   test('respecte WCAG 2.2 AA selon axe, contraste compris', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bienvenue à la table');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Dragon's Keep");
     await expectNoAxeViolations(page);
   });
 
@@ -32,15 +32,14 @@ test.describe('accueil', () => {
     await expect(page.locator('main')).toBeFocused();
   });
 
-  test('ouvre la vue MJ au clavier seul', async ({ page }) => {
+  test('mène à l’inscription au clavier seul', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('textbox', { name: /Identifiant de la campagne/ }).focus();
-    await page.keyboard.type('demo');
+    await page.getByRole('link', { name: 'Créer un compte' }).focus();
     await page.keyboard.press('Enter');
 
-    await expect(page).toHaveURL(/\/campagnes\/demo\/mj$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Vue MJ' })).toBeFocused();
-    await expect(page).toHaveTitle("Vue MJ · Dragon's Keep");
+    await expect(page).toHaveURL(/\/inscription$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Inscription' })).toBeFocused();
+    await expect(page).toHaveTitle("Inscription · Dragon's Keep");
   });
 });
 
