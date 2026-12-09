@@ -62,3 +62,40 @@ describe('createApiClient', () => {
     await expect(api.get('/api/x')).rejects.toThrow('La requête a échoué (HTTP 500)');
   });
 });
+
+describe('jeton d’accès', () => {
+  it('ajoute l’en-tête Authorization quand un jeton est disponible', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(200, {}));
+    const api = createApiClient({ fetch: fetchMock, getAccessToken: () => Promise.resolve('abc') });
+
+    await api.get('/api/account');
+
+    expect(new Headers(fetchMock.mock.calls[0]![1]!.headers).get('authorization')).toBe(
+      'Bearer abc',
+    );
+  });
+
+  it('n’ajoute rien pour une requête anonyme et garde un en-tête explicite', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(jsonResponse(200, {})));
+    const api = createApiClient({ fetch: fetchMock, getAccessToken: () => undefined });
+
+    await api.get('/api/auth/x');
+    await api.get('/api/account', { headers: { Authorization: 'Bearer explicite' } });
+
+    expect(new Headers(fetchMock.mock.calls[0]![1]!.headers).has('authorization')).toBe(false);
+    expect(new Headers(fetchMock.mock.calls[1]![1]!.headers).get('authorization')).toBe(
+      'Bearer explicite',
+    );
+  });
+
+  it('envoie les requêtes PATCH', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(200, {}));
+    const api = createApiClient({ fetch: fetchMock });
+
+    await api.patch('/api/account', { displayName: 'Ysolde' });
+
+    expect(fetchMock.mock.calls[0]![1]!.method).toBe('PATCH');
+  });
+});
