@@ -25,8 +25,9 @@ function designTokens(): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  // Serveur .NET local (apps/server, profil "http" de launchSettings.json)
-  const apiTarget = env.DK_API_PROXY_TARGET ?? 'http://localhost:5001';
+  // API lancée par `docker compose up` (port 8080). Avec `dotnet run` (profil "http"),
+  // mettre DK_API_PROXY_TARGET=http://localhost:5001 dans .env.local.
+  const apiTarget = env.DK_API_PROXY_TARGET ?? 'http://localhost:8080';
 
   return {
     plugins: [react(), designTokens()],

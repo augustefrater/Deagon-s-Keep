@@ -19,9 +19,10 @@ npm run dev
 ```
 
 Le front fonctionne sans le serveur .NET : les pages s'affichent et l'état de connexion indique
-« Déconnecté ». Pour la synchronisation en direct, lancez aussi l'API (`apps/server`, profil
-`http`, port 5001). Vite relaie `/api` et `/hubs` vers ce serveur ; pour changer l'adresse,
-copiez `.env.example` en `.env.local`.
+« Déconnecté ». Pour la connexion et la synchronisation en direct, lancez aussi l'API avec
+`docker compose up` à la racine (port 8080). Vite relaie `/api` et `/hubs` vers ce serveur. Si
+vous lancez l'API avec `dotnet run` (port 5001), copiez `.env.example` en `.env.local` et mettez
+`DK_API_PROXY_TARGET=http://localhost:5001`.
 
 ## Commandes
 
