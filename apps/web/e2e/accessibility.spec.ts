@@ -125,3 +125,15 @@ test.describe('mes campagnes', () => {
     expect(overflow).toBe(false);
   });
 });
+
+test.describe('vue MJ', () => {
+  test('respecte WCAG 2.2 AA sur chaque onglet du panneau de la table', async ({ page }) => {
+    await page.goto('/campagnes/demo/mj');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vue MJ');
+    for (const name of ['Journal', 'Pions', 'Actions']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+      await expectNoAxeViolations(page);
+    }
+  });
+});

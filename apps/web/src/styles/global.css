@@ -339,7 +339,7 @@ a:hover {
 .dk-map-layout {
   display: grid;
   gap: var(--dk-space-4);
-  grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
 }
 
 @media (max-width: 60rem) {
@@ -349,7 +349,7 @@ a:hover {
 }
 
 .dk-map-canvas {
-  min-height: 24rem;
+  min-height: max(24rem, calc(100vh - 14rem));
   height: 100%;
   border-radius: var(--dk-radius-md);
   overflow: hidden;
@@ -881,4 +881,132 @@ a:hover {
 
 .dk-search__input::placeholder {
   color: var(--dk-color-text-secondary);
+}
+
+/* --- Table de jeu (maquette : carte et panneau Logs / Tokens / Actions) --- */
+
+.dk-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dk-space-3) var(--dk-space-4);
+}
+
+.dk-table-toolbar h1 {
+  margin: 0;
+}
+
+.dk-table-toolbar .dk-status {
+  margin: 0;
+}
+
+.dk-table-toolbar > :last-child {
+  margin-inline-start: auto;
+}
+
+.dk-table-panel {
+  min-width: 0;
+}
+
+.dk-table-panel .dk-tabs__tab {
+  flex: 1;
+  justify-content: center;
+}
+
+.dk-table-panel .dk-tabs__panel {
+  min-height: 20rem;
+}
+
+.dk-table-panel__title {
+  margin: 0;
+}
+
+.dk-log__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-log__entry {
+  padding-bottom: var(--dk-space-2);
+  border-bottom: 1px solid var(--dk-color-border-subtle);
+}
+
+.dk-log__time {
+  display: block;
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-token-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-1);
+  outline: none;
+}
+
+.dk-token-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--dk-space-3);
+  min-height: var(--dk-size-touch-target);
+  padding: var(--dk-space-2) var(--dk-space-3);
+  border: 2px solid transparent;
+  border-radius: var(--dk-radius-full);
+  cursor: pointer;
+  outline: none;
+}
+
+.dk-token-list__item[data-hovered] {
+  background: var(--dk-color-bg-hover);
+}
+
+.dk-token-list__item[data-focus-visible] {
+  outline: var(--dk-size-focus-ring-width) solid var(--dk-color-focus-ring);
+  outline-offset: -3px;
+}
+
+/* Pion choisi : bordure et graisse en plus du fond (WCAG 1.4.1) */
+.dk-token-list__item[data-selected] {
+  background: var(--dk-color-bg-canvas);
+  border-color: var(--dk-color-accent-default);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-token-list__dot {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--dk-color-text-on-accent);
+  border-radius: var(--dk-radius-full);
+  background: var(--dk-color-accent-default);
+}
+
+/* Pion caché : pastille creuse (la mention « caché aux joueurs » est aussi écrite) */
+.dk-token-list__dot--hidden {
+  border-color: var(--dk-color-accent-default);
+  background: transparent;
+}
+
+.dk-token-list__empty {
+  margin: 0;
+}
+
+.dk-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--dk-space-2) var(--dk-space-4);
+  margin: 0;
+}
+
+.dk-details dt {
+  color: var(--dk-color-text-secondary);
+}
+
+.dk-details dd {
+  margin: 0;
+  font-weight: var(--dk-font-weight-bold);
 }

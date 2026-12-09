@@ -14,6 +14,7 @@ export interface MapCanvasProps {
   columns: number;
   rows: number;
   tokens: MapToken[];
+  selectedTokenId?: string | null;
 }
 
 function hexCorners(cx: number, cy: number, size: number): number[] {
@@ -31,7 +32,13 @@ function hexCorners(cx: number, cy: number, size: number): number[] {
  * Calques prévus : fond, décor, murs et portes, pions, gabarits ; le calque MJ n'existe pas
  * dans la vue joueurs, car le serveur ne l'envoie jamais.
  */
-export default function MapCanvas({ grid, columns, rows, tokens }: MapCanvasProps) {
+export default function MapCanvas({
+  grid,
+  columns,
+  rows,
+  tokens,
+  selectedTokenId = null,
+}: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const drawGrid = useCallback(
@@ -64,9 +71,13 @@ export default function MapCanvas({ grid, columns, rows, tokens }: MapCanvasProp
           alpha: token.hiddenFromPlayers ? 0.45 : 1,
         });
         g.circle(x, y, radius).stroke({ width: 2, color: color.text.onAccent });
+        // Pion choisi dans le panneau : anneau blanc épais, visible sans dépendre de la couleur
+        if (token.id === selectedTokenId) {
+          g.circle(x, y, radius + 5).stroke({ width: 3, color: color.text.primary });
+        }
       }
     },
-    [grid, tokens],
+    [grid, tokens, selectedTokenId],
   );
 
   return (
