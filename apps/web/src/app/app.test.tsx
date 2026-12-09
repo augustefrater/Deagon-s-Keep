@@ -15,9 +15,7 @@ describe('accueil', () => {
   it('a un titre de document, un lien d’évitement et aucune violation axe', async () => {
     const { container } = renderApp('/');
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Bienvenue à la table' }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: "Dragon's Keep" })).toBeVisible();
     expect(document.title).toBe("Accueil · Dragon's Keep");
     expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveAttribute(
       'href',
@@ -26,27 +24,27 @@ describe('accueil', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('refuse un identifiant vide, puis ouvre la vue MJ et y place le focus', async () => {
+  it('présente le projet et mène à l’inscription en plaçant le focus sur le titre', async () => {
     const user = userEvent.setup();
     const { router } = renderApp('/');
 
-    await user.click(await screen.findByRole('button', { name: 'Ouvrir la vue MJ' }));
-    expect(await screen.findByText('Saisissez un identifiant de campagne.')).toBeVisible();
-    expect(router.state.location.pathname).toBe('/');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Préparez, jouez, racontez' }),
+    ).toBeVisible();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
 
-    await user.type(screen.getByRole('textbox', { name: /Identifiant de la campagne/ }), 'demo');
-    await user.click(screen.getByRole('button', { name: 'Ouvrir la vue MJ' }));
+    await user.click(screen.getByRole('link', { name: 'Créer un compte' }));
 
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Vue MJ' });
-    expect(router.state.location.pathname).toBe('/campagnes/demo/mj');
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Inscription' });
+    expect(router.state.location.pathname).toBe('/inscription');
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(document.title).toBe("Vue MJ · Dragon's Keep");
+    expect(document.title).toBe("Inscription · Dragon's Keep");
   });
 
   it('ne déplace pas le focus au premier chargement', async () => {
     renderApp('/');
 
-    await screen.findByRole('heading', { level: 1, name: 'Bienvenue à la table' });
+    await screen.findByRole('heading', { level: 1, name: "Dragon's Keep" });
     expect(document.body).toHaveFocus();
   });
 
