@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useNavigate } from 'react-router';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { signOut, useAuth } from '@/features/auth/auth-store';
 import { useRedirectTarget } from '@/features/auth/useRedirectTarget';
@@ -38,5 +38,19 @@ export function GuestOnly() {
   const status = useAuth((state) => state.status);
   const target = useRedirectTarget();
   if (status === 'authenticated') return <Navigate to={target} replace />;
+  return <Outlet />;
+}
+
+/**
+ * Pages réservées aux joueurs connectés : un visiteur est envoyé vers la connexion, puis
+ * ramené ici. Rien n'est affiché tant que la session est en cours de restauration.
+ */
+export function RequireAuth() {
+  const status = useAuth((state) => state.status);
+  const location = useLocation();
+  if (status === 'unknown') return null;
+  if (status === 'anonymous') {
+    return <Navigate to={paths.login()} replace state={{ from: location.pathname }} />;
+  }
   return <Outlet />;
 }

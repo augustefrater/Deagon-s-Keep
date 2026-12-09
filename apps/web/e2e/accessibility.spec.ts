@@ -81,3 +81,47 @@ test.describe('connexion et inscription', () => {
     expect(overflow).toBe(false);
   });
 });
+
+/** Simule un joueur connecté : jeton conservé et réponses de l'API d'authentification. */
+async function signIn(page: Page) {
+  await page.route('**/api/auth/refresh', (route) =>
+    route.fulfill({
+      json: { tokenType: 'Bearer', accessToken: 'a', expiresIn: 900, refreshToken: 'r2' },
+    }),
+  );
+  await page.route('**/api/account', (route) =>
+    route.fulfill({ json: { id: 'u1', email: 'ysolde@exemple.fr', displayName: 'Ysolde' } }),
+  );
+  await page.addInitScript(() => sessionStorage.setItem('dk.refreshToken', 'r1'));
+}
+
+test.describe('mes campagnes', () => {
+  test('respecte WCAG 2.2 AA, menu du compte et liste déroulante ouverts compris', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto('/campagnes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mes campagnes');
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'Compte de Ysolde' }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: /Trier par/ }).click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test('reste lisible à 320px de large sans défilement horizontal', async ({ page }) => {
+    await signIn(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/campagnes');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+});

@@ -8,7 +8,7 @@ import { account, stubServer, tokens } from '@/test/fake-server';
 import { renderApp } from '@/test/render-app';
 
 describe('connexion', () => {
-  it('connecte le joueur, affiche son menu de compte et revient à l’accueil', async () => {
+  it('connecte le joueur, affiche son menu de compte et ouvre ses campagnes', async () => {
     const user = userEvent.setup();
     stubServer({
       'POST /api/auth/login': () => [200, tokens()],
@@ -23,7 +23,7 @@ describe('connexion', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Rester connecté sur cet appareil' }));
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campagnes'));
     expect(screen.getByRole('button', { name: 'Compte de Ysolde' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument();
     expect(localStorage.getItem('dk.refreshToken')).toBe('refresh-1');
@@ -44,11 +44,11 @@ describe('connexion', () => {
     expect(router.state.location.pathname).toBe('/connexion');
   });
 
-  it('renvoie un joueur déjà connecté vers l’accueil', async () => {
+  it('renvoie un joueur déjà connecté vers ses campagnes', async () => {
     authStore.setState({ status: 'authenticated', account, accessToken: 'a', expiresAt: Infinity });
     const { router } = renderApp('/connexion');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campagnes'));
   });
 });
 
@@ -70,7 +70,7 @@ describe('inscription', () => {
     await user.type(screen.getByLabelText(/Confirmation du mot de passe/), 'motdepasse');
     await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campagnes'));
     const registerCall = server.mock.calls.find(([url]) => (url as string).endsWith('/register'));
     expect(JSON.parse(registerCall![1]!.body as string)).toEqual({
       displayName: 'Ysolde',

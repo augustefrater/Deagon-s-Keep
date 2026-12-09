@@ -7,7 +7,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import type { RouteHandle } from '@/shared/a11y/useRouteFocus';
 
-import { AppLayout, GuestOnly } from './layouts/AppLayout';
+import { AppLayout, GuestOnly, RequireAuth } from './layouts/AppLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { TableLayout } from './layouts/TableLayout';
 
@@ -31,6 +31,18 @@ export const routes: RouteObject[] = [
             children: [
               { path: 'connexion', element: <LoginPage />, handle: handle('Connexion') },
               { path: 'inscription', element: <RegisterPage />, handle: handle('Inscription') },
+            ],
+          },
+          {
+            element: <RequireAuth />,
+            children: [
+              {
+                path: 'campagnes',
+                handle: handle('Mes campagnes'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/CampaignsPage')).CampaignsPage,
+                }),
+              },
             ],
           },
           {
