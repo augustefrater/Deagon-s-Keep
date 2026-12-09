@@ -2,8 +2,12 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
+import { resetAuthForTests } from '@/features/auth/auth-store';
+
 afterEach(() => {
   cleanup();
+  resetAuthForTests();
+  vi.unstubAllGlobals();
 });
 
 // jsdom n'implémente pas matchMedia (utilisé par usePrefersReducedMotion et React Aria)

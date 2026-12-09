@@ -2,10 +2,12 @@ import type { RouteObject } from 'react-router';
 
 import { ErrorPage } from '@/pages/ErrorPage';
 import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 import type { RouteHandle } from '@/shared/a11y/useRouteFocus';
 
-import { AppLayout } from './layouts/AppLayout';
+import { AppLayout, GuestOnly } from './layouts/AppLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { TableLayout } from './layouts/TableLayout';
 
@@ -24,6 +26,13 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <HomePage />, handle: handle('Accueil') },
+          {
+            element: <GuestOnly />,
+            children: [
+              { path: 'connexion', element: <LoginPage />, handle: handle('Connexion') },
+              { path: 'inscription', element: <RegisterPage />, handle: handle('Inscription') },
+            ],
+          },
           {
             path: 'campagnes/:campaignId/mj',
             handle: handle('Vue MJ'),

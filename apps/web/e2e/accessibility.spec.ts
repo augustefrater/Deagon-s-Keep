@@ -53,3 +53,31 @@ test.describe('vue joueurs', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+test.describe('connexion et inscription', () => {
+  for (const [path, title] of [
+    ['/connexion', 'Connexion'],
+    ['/inscription', 'Inscription'],
+  ] as const) {
+    test(`${title} respecte WCAG 2.2 AA, erreurs affichées comprises`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expectNoAxeViolations(page);
+
+      // Envoi du formulaire vide : les messages d'erreur doivent eux aussi être lisibles
+      await page.getByRole('button', { name: /Se connecter|Créer mon compte/ }).click();
+      await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+      await expectNoAxeViolations(page);
+    });
+  }
+
+  test('la page reste utilisable à 320px de large sans défilement horizontal', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/inscription');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+});

@@ -527,3 +527,101 @@ a:hover {
   border-top: 0;
   border-radius: 0 0 var(--dk-radius-md) var(--dk-radius-md);
 }
+
+/* --- Connexion et inscription (maquette : carte bleue centrée) --- */
+
+.dk-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dk-space-4);
+  padding-block: var(--dk-space-8);
+}
+
+.dk-auth__card {
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--dk-space-8) var(--dk-space-6);
+  background: var(--dk-color-bg-raised);
+  border: 1px solid var(--dk-color-border-subtle);
+  border-radius: var(--dk-radius-md);
+  box-shadow: var(--dk-shadow-raised);
+}
+
+.dk-auth__card h1 {
+  text-align: center;
+}
+
+.dk-auth__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.dk-auth__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dk-space-3);
+  margin: 0;
+  font-family: var(--dk-font-family-heading);
+  font-size: var(--dk-font-size-lg);
+}
+
+.dk-form-alert {
+  padding: var(--dk-space-3) var(--dk-space-4);
+  border: 2px solid var(--dk-color-text-danger);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-canvas);
+  color: var(--dk-color-text-danger);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+/* --- Case à cocher (React Aria : data-selected, data-focus-visible) --- */
+
+.dk-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dk-space-3);
+  min-height: var(--dk-size-touch-target);
+  cursor: pointer;
+}
+
+.dk-checkbox__box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--dk-color-border-strong);
+  border-radius: var(--dk-radius-sm);
+  background: var(--dk-color-bg-canvas);
+}
+
+.dk-checkbox__box svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--dk-color-text-on-accent);
+  stroke-width: 2.5;
+  visibility: hidden;
+}
+
+.dk-checkbox[data-selected] .dk-checkbox__box {
+  background: var(--dk-color-accent-default);
+  border-color: var(--dk-color-accent-default);
+}
+
+.dk-checkbox[data-selected] .dk-checkbox__box svg {
+  visibility: visible;
+}
+
+.dk-checkbox[data-focus-visible] .dk-checkbox__box {
+  outline: var(--dk-size-focus-ring-width) solid var(--dk-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.dk-button[data-pending] {
+  cursor: progress;
+}
