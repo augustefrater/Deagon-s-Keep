@@ -900,7 +900,7 @@ a:hover {
   margin: 0;
 }
 
-.dk-table-toolbar > :last-child {
+.dk-push-end {
   margin-inline-start: auto;
 }
 
@@ -1009,4 +1009,333 @@ a:hover {
 .dk-details dd {
   margin: 0;
   font-weight: var(--dk-font-weight-bold);
+}
+
+/* --- Tableau de bord MJ --- */
+
+.dk-subtitle {
+  margin: 0;
+  color: var(--dk-color-text-secondary);
+}
+
+.dk-current-map {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  gap: var(--dk-space-6);
+  align-items: center;
+  padding: var(--dk-space-6);
+  background: var(--dk-color-bg-raised);
+  border-radius: var(--dk-radius-md);
+  box-shadow: var(--dk-shadow-raised);
+}
+
+@media (max-width: 36rem) {
+  .dk-current-map {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dk-current-map h2 {
+  margin: 0;
+}
+
+.dk-current-map__name {
+  margin: 0;
+  font-size: var(--dk-font-size-lg);
+}
+
+/* Aperçu décoratif en attendant les vraies images de carte : un quadrillage */
+.dk-current-map__preview,
+.dk-list__thumb {
+  aspect-ratio: 4 / 3;
+  border: 3px solid var(--dk-color-bg-canvas);
+  border-radius: var(--dk-radius-md);
+  background-color: var(--dk-color-bg-hover);
+  background-image:
+    linear-gradient(var(--dk-color-bg-raised) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dk-color-bg-raised) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+}
+
+.dk-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--dk-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dk-space-2);
+  height: 100%;
+  padding: var(--dk-space-6) var(--dk-space-4);
+  border: 2px solid var(--dk-color-bg-raised);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-canvas);
+  color: var(--dk-color-text-primary);
+  text-align: center;
+  text-decoration: none;
+}
+
+.dk-tile:hover {
+  border-color: var(--dk-color-accent-default);
+  color: var(--dk-color-text-primary);
+}
+
+.dk-tile:hover .dk-tile__title {
+  text-decoration: underline;
+}
+
+.dk-tile__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 3px solid var(--dk-color-bg-raised);
+  border-radius: var(--dk-radius-full);
+  background: var(--dk-color-bg-header);
+  color: var(--dk-color-brand-logo);
+  font-size: 2rem;
+}
+
+.dk-tile__title {
+  font-family: var(--dk-font-family-heading);
+  font-size: var(--dk-font-size-lg);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-tile__summary {
+  color: var(--dk-color-text-secondary);
+}
+
+.dk-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dk-space-4);
+  padding: var(--dk-space-3) var(--dk-space-4);
+  border: 1px solid var(--dk-color-bg-raised);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-canvas);
+}
+
+.dk-list__thumb {
+  width: 5rem;
+  flex: none;
+}
+
+.dk-list__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 10rem;
+}
+
+.dk-list__title {
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-list__meta {
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+/* Étiquette d'état : ni pastille pleine ni contour arrondi, pour ne pas ressembler à un bouton */
+.dk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dk-space-2);
+  padding: var(--dk-space-1) var(--dk-space-2);
+  border-left: 4px solid var(--dk-color-accent-default);
+  color: var(--dk-color-text-primary);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-badge::before {
+  content: '✓';
+  color: var(--dk-color-accent-default);
+}
+
+.dk-creatures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-creature {
+  display: grid;
+  grid-template-columns: auto minmax(12rem, 1fr) auto minmax(9rem, 12rem);
+  align-items: center;
+  gap: var(--dk-space-3) var(--dk-space-6);
+  padding: var(--dk-space-3) var(--dk-space-6) var(--dk-space-3) var(--dk-space-3);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-raised);
+}
+
+@media (max-width: 48rem) {
+  .dk-creature {
+    grid-template-columns: auto 1fr;
+  }
+
+  .dk-creature__stats,
+  .dk-hp {
+    grid-column: 1 / -1;
+  }
+}
+
+.dk-creature__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--dk-radius-full);
+  background: var(--dk-color-text-secondary);
+  color: var(--dk-color-text-on-accent);
+  font-family: var(--dk-font-family-heading);
+  font-size: var(--dk-font-size-xl);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-creature__name {
+  margin: 0;
+  font-size: var(--dk-font-size-lg);
+}
+
+.dk-creature__description {
+  margin: 0;
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-creature__conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dk-space-1);
+  margin: var(--dk-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-creature__conditions li {
+  padding: 0 var(--dk-space-2);
+  border: 1px solid var(--dk-color-accent-default);
+  border-radius: var(--dk-radius-full);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-creature__stats {
+  display: flex;
+  gap: var(--dk-space-4);
+  margin: 0;
+}
+
+.dk-creature__stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dk-creature__stats dt {
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-creature__stats dd {
+  margin: 0;
+  font-size: var(--dk-font-size-lg);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+abbr[title] {
+  text-decoration: none;
+  cursor: help;
+}
+
+.dk-hp {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--dk-space-1) var(--dk-space-2);
+}
+
+.dk-hp__label {
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-hp__value {
+  font-size: var(--dk-font-size-xl);
+  font-weight: var(--dk-font-weight-bold);
+  text-align: end;
+}
+
+.dk-hp__temp {
+  color: var(--dk-color-text-success);
+  font-size: var(--dk-font-size-md);
+}
+
+.dk-hp__bar {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--dk-color-border-strong);
+  border-radius: var(--dk-radius-full);
+  background: var(--dk-color-bg-canvas);
+}
+
+.dk-hp__fill {
+  display: block;
+  height: 100%;
+  background: var(--dk-color-text-success);
+}
+
+.dk-hp--hurt .dk-hp__fill {
+  background: var(--dk-color-accent-default);
+}
+
+.dk-hp--down .dk-hp__fill {
+  background: var(--dk-color-text-danger);
+}
+
+.dk-playlists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--dk-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-playlist {
+  padding: var(--dk-space-4);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-raised);
+}
+
+.dk-playlist__name {
+  margin: 0 0 var(--dk-space-2);
+  font-size: var(--dk-font-size-lg);
+}
+
+.dk-playlist__tracks {
+  margin: 0;
+  padding-inline-start: var(--dk-space-6);
 }

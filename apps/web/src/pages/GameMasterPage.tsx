@@ -19,14 +19,15 @@ export function GameMasterPage() {
   return (
     <div className="dk-stack">
       <div className="dk-table-toolbar">
-        <LinkButton variant="subtle" href={paths.campaigns()}>
-          <span aria-hidden="true">◀</span>&nbsp;Mes campagnes
+        <LinkButton variant="subtle" href={paths.dashboard(campaignId)}>
+          <span aria-hidden="true">◀</span>&nbsp;Tableau de bord
         </LinkButton>
         <PageHeading>Vue MJ</PageHeading>
         <ConnectionStatus status={session.status} />
         {/* ADR-005, 7.2 : la vue joueurs s'ouvre depuis la session du MJ, dans une autre fenêtre */}
         <LinkButton
           variant="secondary"
+          className="dk-push-end"
           href={paths.playerView(campaignId)}
           target="_blank"
           rel="noopener"

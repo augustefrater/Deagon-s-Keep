@@ -137,3 +137,14 @@ test.describe('vue MJ', () => {
     }
   });
 });
+
+test.describe('tableau de bord MJ', () => {
+  for (const path of ['', '/cartes', '/joueurs', '/pnj', '/musique']) {
+    test(`/campagnes/demo${path} respecte WCAG 2.2 AA`, async ({ page }) => {
+      await signIn(page);
+      await page.goto(`/campagnes/demo${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoAxeViolations(page);
+    });
+  }
+});

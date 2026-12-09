@@ -42,10 +42,11 @@ describe('mes campagnes', () => {
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('1 campagne');
-    expect(screen.getByRole('link', { name: /La Crypte du Roi-Liche/ })).toHaveAttribute(
-      'href',
-      '/campagnes/demo/mj',
-    );
+    expect(
+      screen.getByRole('link', {
+        name: 'La Crypte du Roi-Liche. D&D 5e (2024) · Maître du jeu · 4 joueurs. Dernière partie le 5 décembre 2026',
+      }),
+    ).toHaveAttribute('href', '/campagnes/demo');
   });
 
   it('combine les filtres et les réinitialise', async () => {

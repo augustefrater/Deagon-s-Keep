@@ -43,6 +43,41 @@ export const routes: RouteObject[] = [
                   Component: (await import('@/pages/CampaignsPage')).CampaignsPage,
                 }),
               },
+              {
+                path: 'campagnes/:campaignId',
+                handle: handle('Tableau de bord'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/DashboardPage')).DashboardPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/cartes',
+                handle: handle('Cartes'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/MapsPage')).MapsPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/joueurs',
+                handle: handle('Joueurs'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/CreaturesPage')).PlayersPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/pnj',
+                handle: handle('Personnages non joueurs'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/CreaturesPage')).NpcsPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/musique',
+                handle: handle('Musique'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/MusicPage')).MusicPage,
+                }),
+              },
             ],
           },
           {
