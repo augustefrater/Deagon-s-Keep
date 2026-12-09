@@ -23,6 +23,7 @@ export const palette = {
   },
   /** Bleu roi des en-têtes et panneaux (maquette Figma) */
   blue: {
+    950: '#000A3D',
     900: '#001763',
     800: '#001F84',
     700: '#0028A8',
@@ -45,6 +46,8 @@ export const color = {
     surface: palette.blue[900],
     raised: palette.blue[800],
     hover: palette.blue[700],
+    /** Départ du dégradé de l'en-tête (vers `surface`) */
+    header: palette.blue[950],
   },
   text: {
     primary: palette.neutral[0],
@@ -75,8 +78,11 @@ export const color = {
 export const font = {
   family: {
     body: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-    /** Provisoire : la maquette utilise une police à empattements en petites capitales */
-    heading: "Georgia, 'Times New Roman', serif",
+    /**
+     * Cinzel (SIL OFL 1.1), auto-hébergée dans apps/web/src/assets/fonts : capitales à
+     * empattements proches de la maquette. Réservée aux titres, boutons et navigation.
+     */
+    heading: "Cinzel, Georgia, 'Times New Roman', serif",
     mono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace",
   },
   /** En rem, pour respecter le zoom et la taille de police choisie par l'utilisateur */
@@ -120,6 +126,11 @@ export const size = {
   focusRingWidth: '3px',
 } as const;
 
+export const shadow = {
+  /** Ombre portée de l'en-tête et des menus (maquette Figma) */
+  raised: '0 0.25rem 0.75rem rgb(0 0 0 / 0.6)',
+} as const;
+
 export const motion = {
   /** Mis à 0 par la feuille globale quand prefers-reduced-motion est actif */
   duration: {
@@ -128,4 +139,4 @@ export const motion = {
   },
 } as const;
 
-export const tokens = { color, font, space, radius, size, motion } as const;
+export const tokens = { color, font, space, radius, size, shadow, motion } as const;

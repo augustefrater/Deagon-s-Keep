@@ -12,6 +12,7 @@ const backgrounds = {
   surface: color.bg.surface,
   raised: color.bg.raised,
   hover: color.bg.hover,
+  header: color.bg.header,
 };
 
 describe('contrastRatio', () => {
