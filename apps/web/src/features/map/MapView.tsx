@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 
 import type { GridSpec } from './grid';
 import type { MapToken } from './map-types';
@@ -13,16 +13,36 @@ export interface MapViewProps {
   grid?: GridSpec;
   columns?: number;
   rows?: number;
+  /** Pion mis en évidence sur la carte. */
+  selectedTokenId?: string | null;
+  /**
+   * Panneau à côté de la carte. Par défaut, la vue textuelle des pions. Un autre panneau doit
+   * lui aussi donner la liste complète des pions et de leurs cases (équivalent du canvas).
+   */
+  panel?: ReactNode;
 }
 
 /** Carte complète : canvas PixiJS et vue textuelle, alimentés par le même état. */
-export function MapView({ tokens, grid = DEFAULT_GRID, columns = 20, rows = 15 }: MapViewProps) {
+export function MapView({
+  tokens,
+  grid = DEFAULT_GRID,
+  columns = 20,
+  rows = 15,
+  selectedTokenId = null,
+  panel,
+}: MapViewProps) {
   return (
     <div className="dk-map-layout">
       <Suspense fallback={<p className="dk-map-canvas">Chargement de la carte…</p>}>
-        <MapCanvas grid={grid} columns={columns} rows={rows} tokens={tokens} />
+        <MapCanvas
+          grid={grid}
+          columns={columns}
+          rows={rows}
+          tokens={tokens}
+          selectedTokenId={selectedTokenId}
+        />
       </Suspense>
-      <MapTextView tokens={tokens} />
+      {panel ?? <MapTextView tokens={tokens} />}
     </div>
   );
 }

@@ -6,6 +6,16 @@ export {
   type ProblemDetails,
 } from './http/api-client.ts';
 export {
+  createAuthApi,
+  DISPLAY_NAME_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  type AccessTokenResponse,
+  type Account,
+  type AuthApi,
+  type LoginRequest,
+  type RegisterRequest,
+} from './http/auth.ts';
+export {
   createHubConnection,
   RECONNECT_DELAYS_MS,
   type HubConnectionOptions,

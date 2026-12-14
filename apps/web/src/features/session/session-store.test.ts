@@ -54,3 +54,22 @@ describe('createSessionStore', () => {
     expect(store.getState()).toMatchObject({ status: 'live', error: null });
   });
 });
+
+describe('journal de la partie', () => {
+  it('raconte les déplacements et les retraits, du plus récent au plus ancien', () => {
+    const store = createSessionStore<typeof Audience.Players>();
+    store.getState().applySnapshot({ campaignId: 'c1', sequence: 1, tokens: [goblin, knight] });
+
+    store.getState().applyEvent({
+      type: 'TokenMoved',
+      message: { sequence: 2, tokenId: 't1', x: 3, y: 1 },
+    });
+    store.getState().applyEvent({ type: 'TokenRemoved', message: { sequence: 3, tokenId: 't2' } });
+    store.getState().applyEvent({ type: 'TokenRemoved', message: { sequence: 4, tokenId: 'x' } });
+
+    expect(store.getState().log.map(({ id, text }) => [id, text])).toEqual([
+      [3, 'Chevalier quitte la carte.'],
+      [2, 'Gobelin se déplace en D2.'],
+    ]);
+  });
+});

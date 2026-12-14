@@ -5,7 +5,12 @@ import {
   type LinkProps as AriaLinkProps,
 } from 'react-aria-components';
 
-type Variant = 'primary' | 'secondary';
+/**
+ * - `primary` : jaune, l'action principale d'un écran (une seule par zone).
+ * - `secondary` : pastille sombre, actions courantes (« Connexion », « Valider »).
+ * - `subtle` : pastille bleue, navigation et actions de moindre poids (« Inscription »).
+ */
+export type Variant = 'primary' | 'secondary' | 'subtle';
 
 function classes(variant: Variant, extra?: string) {
   return ['dk-button', `dk-button--${variant}`, extra].filter(Boolean).join(' ');

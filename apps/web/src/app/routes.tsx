@@ -2,10 +2,12 @@ import type { RouteObject } from 'react-router';
 
 import { ErrorPage } from '@/pages/ErrorPage';
 import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 import type { RouteHandle } from '@/shared/a11y/useRouteFocus';
 
-import { AppLayout } from './layouts/AppLayout';
+import { AppLayout, GuestOnly, RequireAuth } from './layouts/AppLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { TableLayout } from './layouts/TableLayout';
 
@@ -23,7 +25,62 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePage />, handle: handle('Accueil') },
+          {
+            // Accueil, connexion, inscription : un joueur connecté est envoyé vers ses campagnes
+            element: <GuestOnly />,
+            children: [
+              { index: true, element: <HomePage />, handle: handle('Accueil') },
+              { path: 'connexion', element: <LoginPage />, handle: handle('Connexion') },
+              { path: 'inscription', element: <RegisterPage />, handle: handle('Inscription') },
+            ],
+          },
+          {
+            element: <RequireAuth />,
+            children: [
+              {
+                path: 'campagnes',
+                handle: handle('Mes campagnes'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/CampaignsPage')).CampaignsPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId',
+                handle: handle('Tableau de bord'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/DashboardPage')).DashboardPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/cartes',
+                handle: handle('Cartes'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/MapsPage')).MapsPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/joueurs',
+                handle: handle('Joueurs'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/CreaturesPage')).PlayersPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/pnj',
+                handle: handle('Personnages non joueurs'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/CreaturesPage')).NpcsPage,
+                }),
+              },
+              {
+                path: 'campagnes/:campaignId/musique',
+                handle: handle('Musique'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/dashboard/MusicPage')).MusicPage,
+                }),
+              },
+            ],
+          },
           {
             path: 'campagnes/:campaignId/mj',
             handle: handle('Vue MJ'),
