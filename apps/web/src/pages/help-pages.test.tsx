@@ -35,6 +35,15 @@ describe('page FAQ', () => {
 });
 
 describe('page Nous contacter', () => {
+  it('prévient que l’envoi n’est pas encore disponible, dès l’arrivée', async () => {
+    renderApp('/contact');
+
+    expect(await screen.findByText(/Page en construction/)).toBeVisible();
+    expect(screen.getByText(/Page en construction/).closest('p')).toHaveTextContent(
+      /l’envoi de messages n’est pas encore disponible/,
+    );
+  });
+
   it('signale les champs manquants sans rien envoyer', async () => {
     const user = userEvent.setup();
     const server = stubServer({});

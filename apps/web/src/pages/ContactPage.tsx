@@ -36,6 +36,11 @@ export function ContactPage() {
   return (
     <div className="dk-stack dk-page dk-page--narrow">
       <PageHeading>Nous contacter</PageHeading>
+      {/* À retirer quand le serveur aura la route POST /api/contact */}
+      <p className="dk-notice dk-notice--danger">
+        <strong>Page en construction :</strong> l’envoi de messages n’est pas encore disponible. Le
+        formulaire est prêt, mais votre message ne nous parviendra pas pour le moment.
+      </p>
       <p>
         Une question, un problème ou une idée ? Écrivez-nous, nous répondons par email. Avant cela,
         la <Link href={paths.faq()}>foire aux questions</Link> a peut-être déjà la réponse.

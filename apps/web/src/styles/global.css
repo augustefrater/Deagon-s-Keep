@@ -1573,6 +1573,18 @@ html[data-high-contrast] .dk-app-header {
   font-size: var(--dk-font-size-lg);
 }
 
+.dk-notice {
+  margin: 0;
+  padding: var(--dk-space-3) var(--dk-space-4);
+  border: 2px solid currentcolor;
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-canvas);
+}
+
+.dk-notice--danger {
+  color: var(--dk-color-text-danger);
+}
+
 .dk-form-success {
   margin: 0;
   color: var(--dk-color-text-success);
