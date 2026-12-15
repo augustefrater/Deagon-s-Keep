@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { paths } from '@/app/paths';
 import { AccountSection } from '@/features/account/AccountSection';
 import { DeleteAccountDialog } from '@/features/account/DeleteAccountDialog';
+import { EditableAccountField } from '@/features/account/EditableAccountField';
 import { formText } from '@/features/auth/auth-errors';
 import {
   changeEmail,
@@ -37,8 +38,8 @@ function CurrentPasswordField() {
 }
 
 /**
- * Page Profil : nom affiché, email, mot de passe et suppression du compte. Chaque bloc est
- * un formulaire indépendant, branché sur les routes `/api/account` du serveur.
+ * Page Profil : nom affiché et email (modifiables sur place), mot de passe et suppression du
+ * compte. Chaque formulaire est indépendant, branché sur les routes `/api/account` du serveur.
  */
 export function ProfilePage() {
   const account = useAuth((state) => state.account);
@@ -51,52 +52,50 @@ export function ProfilePage() {
   return (
     <div className="dk-stack dk-page">
       <PageHeading>Profil</PageHeading>
-      <dl className="dk-details dk-profile-summary">
-        <dt>Nom affiché</dt>
-        <dd>{account.displayName}</dd>
-        <dt>Adresse email</dt>
-        <dd>{account.email}</dd>
-      </dl>
-
-      <AccountSection
-        title="Nom affiché"
-        description="Visible par les autres joueurs de vos campagnes."
-        submitLabel="Enregistrer le nom"
-        successMessage="Nom affiché enregistré."
-        onSubmit={(data) => updateDisplayName(formText(data, 'displayName').trim())}
-      >
-        <TextField
-          label="Nouveau nom affiché"
-          name="displayName"
-          autoComplete="nickname"
-          maxLength={DISPLAY_NAME_MAX_LENGTH}
-          isRequired
-          validate={(value) => (value.trim() ? null : 'Saisissez un nom affiché.')}
-        />
-      </AccountSection>
-
-      <AccountSection
-        title="Adresse email"
-        description="Elle sert à vous connecter. Vos autres appareils seront déconnectés."
-        submitLabel="Changer l’email"
-        successMessage="Adresse email modifiée."
-        onSubmit={(data) =>
-          changeEmail({
-            newEmail: formText(data, 'newEmail').trim(),
-            currentPassword: formText(data, 'currentPassword'),
-          })
-        }
-      >
-        <TextField
-          label="Nouvelle adresse email"
-          name="newEmail"
-          type="email"
-          autoComplete="email"
-          isRequired
-          validate={validateEmail}
-        />
-        <CurrentPasswordField />
-      </AccountSection>
+      <section aria-labelledby="profil-informations" className="dk-panel dk-account-section">
+        <h2 id="profil-informations">Informations du compte</h2>
+        <div className="dk-account-fields">
+          <EditableAccountField
+            label="Nom affiché"
+            value={account.displayName}
+            description="Visible par les autres joueurs de vos campagnes."
+            successMessage="Nom affiché enregistré."
+            onSubmit={(data) => updateDisplayName(formText(data, 'displayName').trim())}
+          >
+            <TextField
+              label="Nouveau nom affiché"
+              name="displayName"
+              autoComplete="nickname"
+              defaultValue={account.displayName}
+              maxLength={DISPLAY_NAME_MAX_LENGTH}
+              isRequired
+              validate={(value) => (value.trim() ? null : 'Saisissez un nom affiché.')}
+            />
+          </EditableAccountField>
+          <EditableAccountField
+            label="Adresse email"
+            value={account.email}
+            description="Elle sert à vous connecter. Vos autres appareils seront déconnectés."
+            successMessage="Adresse email modifiée."
+            onSubmit={(data) =>
+              changeEmail({
+                newEmail: formText(data, 'newEmail').trim(),
+                currentPassword: formText(data, 'currentPassword'),
+              })
+            }
+          >
+            <TextField
+              label="Nouvelle adresse email"
+              name="newEmail"
+              type="email"
+              autoComplete="email"
+              isRequired
+              validate={validateEmail}
+            />
+            <CurrentPasswordField />
+          </EditableAccountField>
+        </div>
+      </section>
 
       <AccountSection
         title="Mot de passe"

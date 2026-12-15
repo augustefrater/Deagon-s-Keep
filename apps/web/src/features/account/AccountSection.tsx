@@ -1,10 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Form } from 'react-aria-components';
 
 import { FormAlert } from '@/features/auth/AuthCard';
 import { Button } from '@/shared/ui/Button';
 
-import { describeAccountError, noAccountErrors } from './account-errors';
+import { useAccountForm } from './useAccountForm';
 
 export interface AccountSectionProps {
   title: string;
@@ -31,9 +31,7 @@ export function AccountSection({
   children,
 }: AccountSectionProps) {
   const headingId = useId();
-  const [errors, setErrors] = useState(noAccountErrors);
-  const [success, setSuccess] = useState('');
-  const [pending, setPending] = useState(false);
+  const form = useAccountForm(onSubmit, successMessage, (element) => element.reset());
 
   return (
     <section aria-labelledby={headingId} className="dk-panel dk-account-section">
@@ -42,30 +40,17 @@ export function AccountSection({
       <Form
         className="dk-stack"
         aria-labelledby={headingId}
-        validationErrors={errors.fields}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = event.currentTarget;
-          setPending(true);
-          setErrors(noAccountErrors);
-          setSuccess('');
-          onSubmit(new FormData(form))
-            .then(() => {
-              form.reset();
-              setSuccess(successMessage);
-            })
-            .catch((error: unknown) => setErrors(describeAccountError(error)))
-            .finally(() => setPending(false));
-        }}
+        validationErrors={form.errors.fields}
+        onSubmit={form.onSubmit}
       >
-        <FormAlert message={errors.form} />
+        <FormAlert message={form.errors.form} />
         {children}
         <div className="dk-row">
-          <Button type="submit" variant="secondary" isPending={pending}>
+          <Button type="submit" variant="secondary" isPending={form.pending}>
             {submitLabel}
           </Button>
           <p role="status" className="dk-form-success">
-            {success}
+            {form.success}
           </p>
         </div>
       </Form>

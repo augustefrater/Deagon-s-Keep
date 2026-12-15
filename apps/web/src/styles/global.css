@@ -1512,8 +1512,56 @@ html[data-high-contrast] .dk-app-header {
   max-width: 40rem;
 }
 
-.dk-profile-summary {
+.dk-account-fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.dk-account-field {
+  padding-block: var(--dk-space-4);
+  border-top: 1px solid var(--dk-color-border-subtle);
+}
+
+.dk-account-field:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dk-account-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dk-space-3);
+}
+
+.dk-account-field__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   margin: 0;
+}
+
+.dk-account-field__label {
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+.dk-account-field__value {
+  font-weight: var(--dk-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.dk-account-field__form {
+  margin-top: var(--dk-space-4);
+}
+
+.dk-account-field__form > p {
+  margin: 0;
+}
+
+.dk-account-field .dk-form-success:not(:empty) {
+  margin-top: var(--dk-space-2);
 }
 
 .dk-account-section > .dk-subtitle {

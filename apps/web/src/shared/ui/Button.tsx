@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import {
   Button as AriaButton,
   Link as AriaLink,
@@ -20,6 +21,8 @@ function classes(variant: Variant, extra?: string) {
 export interface ButtonProps extends Omit<AriaButtonProps, 'className'> {
   variant?: Variant;
   className?: string;
+  /** Pour rendre le focus au bouton (React 19 : `ref` est une prop comme les autres). */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /**

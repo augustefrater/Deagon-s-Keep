@@ -19,7 +19,20 @@ describe('page Profil', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/connexion'));
   });
 
-  it('modifie le nom affiché, l’annonce et met à jour l’en-tête', async () => {
+  it('affiche le nom et l’email, chacun avec son bouton Modifier', async () => {
+    signedIn();
+    const { container } = renderApp('/profil');
+
+    const info = await screen.findByRole('region', { name: 'Informations du compte' });
+    expect(info).toHaveTextContent('Nom affichéYsolde');
+    expect(info).toHaveTextContent(`Adresse email${account.email}`);
+    expect(within(info).getByRole('button', { name: 'Modifier : Nom affiché' })).toBeVisible();
+    expect(within(info).getByRole('button', { name: 'Modifier : Adresse email' })).toBeVisible();
+    expect(within(info).queryByRole('textbox')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it('modifie le nom sur place, l’annonce et met à jour l’en-tête', async () => {
     const user = userEvent.setup();
     stubServer({
       'PATCH /api/account': (body) => [200, { ...account, ...(body as object) }],
@@ -27,14 +40,68 @@ describe('page Profil', () => {
     signedIn();
     const { container } = renderApp('/profil');
 
-    const section = await screen.findByRole('region', { name: 'Nom affiché' });
+    await user.click(await screen.findByRole('button', { name: 'Modifier : Nom affiché' }));
+    const field = screen.getByRole('textbox', { name: /Nouveau nom affiché/ });
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('Ysolde');
     await expectNoAxeViolations(container);
-    await user.type(within(section).getByLabelText(/Nouveau nom affiché/), '  Ysolde la Sage ');
-    await user.click(within(section).getByRole('button', { name: 'Enregistrer le nom' }));
 
-    expect(await within(section).findByRole('status')).toHaveTextContent('Nom affiché enregistré.');
+    await user.clear(field);
+    await user.type(field, '  Ysolde la Sage ');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText('Nom affiché enregistré.')).toHaveAttribute('role', 'status');
+    expect(screen.queryByRole('textbox', { name: /Nouveau nom affiché/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Modifier : Nom affiché' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Compte de Ysolde la Sage' })).toBeVisible();
-    expect(within(section).getByLabelText(/Nouveau nom affiché/)).toHaveValue('');
+  });
+
+  it('annule avec le bouton ou Échap et rend le focus au bouton Modifier', async () => {
+    const user = userEvent.setup();
+    const server = stubServer({});
+    signedIn();
+    renderApp('/profil');
+
+    const edit = await screen.findByRole('button', { name: 'Modifier : Adresse email' });
+    await user.click(edit);
+    expect(screen.getByRole('textbox', { name: /Nouvelle adresse email/ })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('textbox', { name: /Nouvelle adresse email/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Modifier : Adresse email' })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('textbox', { name: /Nouvelle adresse email/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Modifier : Adresse email' })).toHaveFocus();
+    expect(server).not.toHaveBeenCalled();
+  });
+
+  it('change l’email avec le mot de passe actuel et affiche la nouvelle adresse', async () => {
+    const user = userEvent.setup();
+    let email = account.email;
+    stubServer({
+      'PUT /api/account/email': (body) => {
+        email = (body as { newEmail: string }).newEmail;
+        return [200, { tokenType: 'Bearer', accessToken: 'b', expiresIn: 900, refreshToken: 'r' }];
+      },
+      'GET /api/account': () => [200, { ...account, email }],
+    });
+    signedIn();
+    renderApp('/profil');
+
+    await user.click(await screen.findByRole('button', { name: 'Modifier : Adresse email' }));
+    await user.type(
+      screen.getByRole('textbox', { name: /Nouvelle adresse email/ }),
+      'y@dragons.fr',
+    );
+    const form = screen.getByRole('form', { name: 'Modifier : Adresse email' });
+    await user.type(within(form).getByLabelText(/Mot de passe actuel/), 'motdepasse');
+    await user.click(within(form).getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText('Adresse email modifiée.')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Informations du compte' })).toHaveTextContent(
+      'Adresse emaily@dragons.fr',
+    );
   });
 
   it('rattache le refus du mot de passe actuel à son champ', async () => {

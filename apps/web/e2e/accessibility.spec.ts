@@ -169,6 +169,15 @@ test.describe('pages du menu du compte', () => {
     });
   }
 
+  test('Profil : le formulaire ouvert sur place respecte WCAG 2.2 AA', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/profil');
+    await page.getByRole('button', { name: 'Modifier : Adresse email' }).click();
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
   test('Profil : la boîte de suppression respecte WCAG 2.2 AA, erreurs comprises', async ({
     page,
   }) => {
