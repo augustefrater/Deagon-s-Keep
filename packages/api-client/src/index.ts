@@ -18,6 +18,12 @@ export {
   type RegisterRequest,
 } from './http/auth.ts';
 export {
+  createContactApi,
+  type ContactApi,
+  type ContactRequest,
+  type ContactTopic,
+} from './http/contact.ts';
+export {
   createHubConnection,
   RECONNECT_DELAYS_MS,
   type HubConnectionOptions,
