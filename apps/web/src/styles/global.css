@@ -1518,3 +1518,61 @@ abbr[title] {
 .dk-dialog__actions {
   justify-content: flex-end;
 }
+
+/* FAQ : accordéon (React Aria Disclosure, data-expanded sur l'élément) */
+.dk-faq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-2);
+}
+
+.dk-faq__item {
+  background: var(--dk-color-bg-raised);
+  border: 1px solid var(--dk-color-border-subtle);
+  border-radius: var(--dk-radius-md);
+}
+
+.dk-faq__question {
+  margin: 0;
+  font-size: var(--dk-font-size-md);
+}
+
+.dk-faq__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--dk-space-3);
+  width: 100%;
+  min-height: var(--dk-size-touch-target);
+  padding: var(--dk-space-3) var(--dk-space-4);
+  background: none;
+  border: 0;
+  border-radius: var(--dk-radius-md);
+  color: var(--dk-color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dk-faq__trigger[data-hovered] {
+  background: var(--dk-color-bg-hover);
+}
+
+.dk-faq__chevron {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--dk-color-accent-default);
+  stroke-width: 2.5;
+  transition: transform var(--dk-motion-duration-fast) ease-out;
+}
+
+.dk-faq__item[data-expanded] .dk-faq__chevron {
+  transform: rotate(90deg);
+}
+
+.dk-faq__answer > p {
+  margin: 0;
+  padding: 0 var(--dk-space-4) var(--dk-space-4)
+    calc(var(--dk-space-4) + 1.25rem + var(--dk-space-3));
+}

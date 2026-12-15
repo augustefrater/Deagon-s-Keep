@@ -88,6 +88,17 @@ export const routes: RouteObject[] = [
               },
             ],
           },
+          // FAQ et contact : ouverts aussi aux visiteurs
+          {
+            path: 'faq',
+            handle: handle('Foire aux questions'),
+            lazy: async () => ({ Component: (await import('@/pages/FaqPage')).FaqPage }),
+          },
+          {
+            path: 'contact',
+            handle: handle('Nous contacter'),
+            lazy: async () => ({ Component: (await import('@/pages/ContactPage')).ContactPage }),
+          },
           {
             path: 'campagnes/:campaignId/mj',
             handle: handle('Vue MJ'),
