@@ -19,30 +19,11 @@ export function FaqPage() {
 
       <section aria-labelledby="faq-compte" className="dk-faq">
         <h2 id="faq-compte">Compte</h2>
-        <FaqItem question="Comment créer un compte ?">
-          <p>
-            Choisissez <Link to={paths.register()}>Inscription</Link> en haut de la page, puis
-            saisissez un nom affiché, une adresse email et un mot de passe d’au moins 8 caractères.
-          </p>
-        </FaqItem>
-        <FaqItem question="Comment changer mon nom, mon email ou mon mot de passe ?">
-          <p>
-            Ouvrez le menu du compte (l’icône en haut à droite), puis{' '}
-            <Link to={paths.profile()}>Profil</Link>. Le changement d’email ou de mot de passe
-            demande votre mot de passe actuel et déconnecte vos autres appareils.
-          </p>
-        </FaqItem>
         <FaqItem question="J’ai oublié mon mot de passe, que faire ?">
           <p>
             La réinitialisation par email n’est pas encore disponible.{' '}
-            <Link to={paths.contact()}>Contactez-nous</Link> depuis l’adresse de votre compte et
-            nous vous aiderons à le récupérer.
-          </p>
-        </FaqItem>
-        <FaqItem question="Que veut dire « Rester connecté » ?">
-          <p>
-            Cochée, cette case garde votre session après la fermeture du navigateur. Ne la cochez
-            pas sur un ordinateur partagé : vous serez déconnecté en fermant l’onglet.
+            <Link to={paths.contact()}>Contactez-nous</Link> en indiquant l’adresse de votre compte
+            et nous vous aiderons à le récupérer.
           </p>
         </FaqItem>
         <FaqItem question="Comment supprimer mon compte ?">
