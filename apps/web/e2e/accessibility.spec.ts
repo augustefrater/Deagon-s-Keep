@@ -203,7 +203,7 @@ test.describe('pages du menu du compte', () => {
     await expectNoAxeViolations(page);
 
     await page.goto('/contact');
-    await page.getByRole('button', { name: 'Préparer le message' }).click();
+    await page.getByRole('button', { name: 'Envoyer le message' }).click();
     await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
     await expectNoAxeViolations(page);
   });

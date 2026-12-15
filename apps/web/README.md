@@ -24,10 +24,6 @@ Le front fonctionne sans le serveur .NET : les pages s'affichent et l'état de c
 vous lancez l'API avec `dotnet run` (port 5001), copiez `.env.example` en `.env.local` et mettez
 `DK_API_PROXY_TARGET=http://localhost:5001`.
 
-La page « Nous contacter » ouvre la messagerie de l'utilisateur vers `VITE_CONTACT_EMAIL`. Sans
-valeur, elle vise l'adresse fictive `contact@dragons-keep.example` : à renseigner dans
-`.env.local` (ou dans l'environnement du build) avant une mise en ligne.
-
 ## Commandes
 
 | Commande (à la racine)              | Effet                                                    |

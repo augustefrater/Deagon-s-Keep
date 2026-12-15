@@ -1,14 +1,11 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { authStore } from '@/features/auth/auth-store';
-import { openExternal } from '@/shared/browser/open-external';
 import { expectNoAxeViolations } from '@/test/axe';
-import { account } from '@/test/fake-server';
+import { account, stubServer } from '@/test/fake-server';
 import { renderApp } from '@/test/render-app';
-
-vi.mock('@/shared/browser/open-external', () => ({ openExternal: vi.fn() }));
 
 function signedIn() {
   authStore.setState({ status: 'authenticated', account, accessToken: 'a', expiresAt: Infinity });
@@ -38,37 +35,64 @@ describe('page FAQ', () => {
 });
 
 describe('page Nous contacter', () => {
-  it('signale les champs manquants sans ouvrir la messagerie', async () => {
+  it('signale les champs manquants sans rien envoyer', async () => {
     const user = userEvent.setup();
+    const server = stubServer({});
     const { container } = renderApp('/contact');
 
-    await user.click(await screen.findByRole('button', { name: 'Préparer le message' }));
+    await user.click(await screen.findByRole('button', { name: 'Envoyer le message' }));
 
     expect(screen.getByLabelText(/Votre nom/)).toHaveAccessibleDescription('Saisissez votre nom.');
     expect(screen.getByRole('textbox', { name: /^Message/ })).toHaveAccessibleDescription(
       /Écrivez votre message\./,
     );
-    expect(openExternal).not.toHaveBeenCalled();
+    expect(server).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
   });
 
-  it('pré-remplit le compte et prépare le message dans la messagerie', async () => {
+  it('pré-remplit le compte et envoie le message depuis le site', async () => {
     const user = userEvent.setup();
+    let received: unknown;
+    stubServer({
+      'POST /api/contact': (body) => {
+        received = body;
+        return [204];
+      },
+    });
     signedIn();
     renderApp('/contact');
 
     expect(await screen.findByLabelText(/Votre nom/)).toHaveValue('Ysolde');
     expect(screen.getByLabelText(/Votre adresse email/)).toHaveValue(account.email);
-    await user.type(
-      screen.getByRole('textbox', { name: /^Message/ }),
-      'La carte reste noire au chargement.',
-    );
-    await user.click(screen.getByRole('button', { name: 'Préparer le message' }));
+    const message = screen.getByRole('textbox', { name: /^Message/ });
+    await user.type(message, 'La carte reste noire au chargement.');
+    await user.click(screen.getByRole('button', { name: 'Envoyer le message' }));
 
-    expect(openExternal).toHaveBeenCalledTimes(1);
-    const url = vi.mocked(openExternal).mock.calls[0]![0];
-    expect(url).toMatch(/^mailto:contact@dragons-keep\.example\?subject=/);
-    expect(decodeURIComponent(url)).toContain('La carte reste noire au chargement.');
-    expect(await screen.findByRole('status')).toHaveTextContent(/Votre messagerie s’ouvre/);
+    expect(await screen.findByText(/Message envoyé/)).toHaveAttribute('role', 'status');
+    expect(received).toEqual({
+      name: 'Ysolde',
+      email: account.email,
+      topic: 'question',
+      message: 'La carte reste noire au chargement.',
+    });
+    expect(message).toHaveValue('');
+  });
+
+  it('dit que l’envoi n’est pas encore disponible tant que le serveur n’a pas la route', async () => {
+    const user = userEvent.setup();
+    stubServer({});
+    signedIn();
+    renderApp('/contact');
+
+    await user.type(
+      await screen.findByRole('textbox', { name: /^Message/ }),
+      'Bonjour, une question sur les campagnes.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Envoyer le message' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/pas encore disponible/);
+    expect(screen.getByRole('textbox', { name: /^Message/ })).toHaveValue(
+      'Bonjour, une question sur les campagnes.',
+    );
   });
 });

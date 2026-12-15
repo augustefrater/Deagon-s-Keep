@@ -1,33 +1,37 @@
+import { createContactApi } from '@dragons-keep/api-client';
 import { useState } from 'react';
 import { Form, Link } from 'react-aria-components';
 
-import { config } from '@/app/config';
 import { paths } from '@/app/paths';
+import { FormAlert } from '@/features/auth/AuthCard';
 import { formText } from '@/features/auth/auth-errors';
 import { useAuth } from '@/features/auth/auth-store';
 import { validateEmail } from '@/features/auth/validators';
 import {
-  buildContactMailto,
   contactTopics,
+  describeContactError,
   validateContactMessage,
-  type ContactTopic,
-} from '@/features/help/contact-mail';
+} from '@/features/help/contact-form';
 import { PageHeading } from '@/shared/a11y/PageHeading';
-import { openExternal } from '@/shared/browser/open-external';
+import { api } from '@/shared/api/api';
 import { Button } from '@/shared/ui/Button';
 import { Select } from '@/shared/ui/Select';
 import { TextAreaField } from '@/shared/ui/TextAreaField';
 import { TextField } from '@/shared/ui/TextField';
 
+const contactApi = createContactApi(api);
+
 /**
- * Page « Nous contacter ». Le serveur n'a pas de route d'envoi : le formulaire vérifie les
- * champs puis ouvre la messagerie de l'utilisateur avec un message pré-rempli. L'adresse
- * reste affichée en clair pour qui n'a pas de messagerie configurée.
+ * Page « Nous contacter » : le message est envoyé depuis le site, sans passer par la
+ * messagerie de l'utilisateur. La route serveur n'existe pas encore : l'erreur le dit.
  */
 export function ContactPage() {
   const account = useAuth((state) => state.account);
-  const [topic, setTopic] = useState<ContactTopic>('question');
-  const [mailto, setMailto] = useState<string | null>(null);
+  const [topic, setTopic] = useState<keyof typeof contactTopics>('question');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState('');
+  const [message, setMessage] = useState('');
 
   return (
     <div className="dk-stack dk-page dk-page--narrow">
@@ -43,17 +47,27 @@ export function ContactPage() {
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
-          const url = buildContactMailto(config.contactEmail, {
-            name: formText(data, 'name'),
-            email: formText(data, 'email'),
-            topic,
-            message: formText(data, 'message'),
-          });
-          setMailto(url);
-          openExternal(url);
+          setPending(true);
+          setError(null);
+          setSent('');
+          contactApi
+            .send({
+              name: formText(data, 'name').trim(),
+              email: formText(data, 'email').trim(),
+              topic,
+              message: message.trim(),
+            })
+            .then(() => {
+              // Le nom et l'email restent remplis, seul le message est vidé
+              setMessage('');
+              setSent('Message envoyé. Nous vous répondrons par email.');
+            })
+            .catch((reason: unknown) => setError(describeContactError(reason)))
+            .finally(() => setPending(false));
         }}
       >
         <p className="dk-field__description">Tous les champs sont obligatoires.</p>
+        <FormAlert message={error} />
         <TextField
           label="Votre nom"
           name="name"
@@ -77,32 +91,20 @@ export function ContactPage() {
           label="Message"
           description="Pour un problème, dites ce que vous faisiez et ce qui s’est passé."
           name="message"
+          value={message}
+          onChange={setMessage}
           isRequired
           validate={validateContactMessage}
         />
         <div className="dk-row">
-          <Button type="submit" variant="secondary">
-            Préparer le message
+          <Button type="submit" variant="secondary" isPending={pending}>
+            Envoyer le message
           </Button>
-        </div>
-        <div role="status">
-          {mailto && (
-            <p className="dk-form-success">
-              Votre messagerie s’ouvre avec le message prêt à envoyer. Rien ne s’est ouvert ?{' '}
-              <Link href={mailto}>Ouvrir le message</Link> ou écrivez directement à{' '}
-              {config.contactEmail}.
-            </p>
-          )}
+          <p role="status" className="dk-form-success">
+            {sent}
+          </p>
         </div>
       </Form>
-
-      <section aria-labelledby="contact-direct">
-        <h2 id="contact-direct">Écrire directement</h2>
-        <p>
-          Adresse de l’équipe :{' '}
-          <Link href={`mailto:${config.contactEmail}`}>{config.contactEmail}</Link>
-        </p>
-      </section>
     </div>
   );
 }
