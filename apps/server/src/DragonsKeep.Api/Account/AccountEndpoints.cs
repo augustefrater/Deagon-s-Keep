@@ -1,10 +1,13 @@
 using System.Security.Claims;
 using DragonsKeep.Api.Auth;
+using DragonsKeep.Infrastructure;
+using DragonsKeep.Infrastructure.Campaigns;
 using DragonsKeep.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DragonsKeep.Api.Account;
 
@@ -34,7 +37,8 @@ public static class AccountEndpoints
             .WithSummary("Change the password. Signs out other sessions and returns new tokens.")
             .Produces<AccessTokenResponse>();
         group.MapDelete("", DeleteAccountAsync)
-            .WithSummary("Delete the account permanently.");
+            .WithSummary("Delete the account permanently. Campaigns where the user is the game master are deleted too; "
+                + "campaigns where they are a player continue without them.");
 
         return routes;
     }
@@ -146,7 +150,8 @@ public static class AccountEndpoints
         [FromBody] DeleteAccountRequest request,
         ClaimsPrincipal principal,
         UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager)
+        SignInManager<AppUser> signInManager,
+        AppDbContext db)
     {
         var user = await userManager.GetUserAsync(principal);
         if (user is null)
@@ -159,14 +164,25 @@ public static class AccountEndpoints
             return WrongCurrentPassword();
         }
 
-        // TODO (étape campagnes) : décider du sort des campagnes dont l'utilisateur est le seul MJ
-        // avant de supprimer la ligne (clés étrangères de campaign.campaign_members).
+        // Une campagne a exactement un MJ : supprimer son compte sans ses campagnes les laisserait sans MJ.
+        // Les deux suppressions forment une seule transaction : soit tout part, soit rien.
+        // UserManager utilise le même AppDbContext (scoped), donc la même transaction.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        // Seules les lignes de campaigns sont supprimées ; leurs membres partent par ON DELETE CASCADE.
+        await db.Campaigns
+            .Where(c => c.Members.Any(m => m.UserId == user.Id && m.Role == CampaignRole.Gm))
+            .ExecuteDeleteAsync();
+
+        // Ses adhésions comme joueur partent aussi par cascade : ces campagnes continuent sans lui.
         var result = await userManager.DeleteAsync(user);
         if (!result.Succeeded)
         {
+            // Pas de commit : la transaction est annulée à sa libération, les campagnes sont conservées.
             return result.ToValidationProblem();
         }
 
+        await transaction.CommitAsync();
         return TypedResults.NoContent();
     }
 

@@ -25,6 +25,11 @@ public static class CampaignEndpoints
             .WithSummary("Get a campaign and its members. Members only.")
             .RequireAuthorization(CampaignPolicies.Member)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapDelete("/{campaignId:guid}", DeleteCampaignAsync)
+            .WithSummary("Delete a campaign permanently, with its memberships. Game master only.")
+            .RequireAuthorization(CampaignPolicies.Gm)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return routes;
     }
@@ -127,5 +132,17 @@ public static class CampaignEndpoints
             httpContext.GetCampaignRole(),
             campaign.CreatedAt,
             campaign.Members));
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeleteCampaignAsync(Guid campaignId, AppDbContext db)
+    {
+        // Un seul DELETE SQL, sans charger la campagne. Seule la ligne de campaigns est supprimée :
+        // membres (et plus tard invitations, cartes, sessions) partent par ON DELETE CASCADE (point d'extension 3).
+        var deleted = await db.Campaigns
+            .Where(c => c.Id == campaignId)
+            .ExecuteDeleteAsync();
+
+        // 0 ligne : la campagne a été supprimée entre la vérification des droits et cette requête.
+        return deleted == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
     }
 }

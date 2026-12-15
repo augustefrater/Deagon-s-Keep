@@ -44,6 +44,17 @@ internal static class AuthHelpers
         var account = await client.GetFromJsonAsync<AccountResponse>("/api/account");
         return new SignedInUser(account!.Id, client, email, tokens);
     }
+
+    /// <summary>Supprime le compte de l'utilisateur (DELETE /api/account, avec son mot de passe).</summary>
+    public static async Task DeleteAccountAsync(this SignedInUser user)
+    {
+        // HttpClient n'a pas de raccourci « DeleteAsJsonAsync » : on construit la requête avec son corps.
+        using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/account")
+        {
+            Content = JsonContent.Create(new { currentPassword = Password }),
+        };
+        (await user.Client.SendAsync(request)).EnsureSuccessStatusCode();
+    }
 }
 
 internal sealed record SignedInUser(Guid Id, HttpClient Client, string Email, AccessTokenResponse Tokens);
