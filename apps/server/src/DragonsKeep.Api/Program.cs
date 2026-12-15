@@ -1,5 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using DragonsKeep.Api.Account;
 using DragonsKeep.Api.Auth;
+using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.OpenApi;
 using DragonsKeep.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +21,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     // au lieu d'un null qui passerait inaperçu jusqu'à une NullReferenceException.
     options.SerializerOptions.RespectNullableAnnotations = true;
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
+    // Enums en texte camelCase (ex. CampaignRole.Gm → "gm"), comme en base, plutôt qu'en entier.
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 
 builder.Services.AddAppDatabase();
@@ -68,5 +73,6 @@ app.UseAuthorization();
 
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
+app.MapCampaignEndpoints();
 
 await app.RunAsync();

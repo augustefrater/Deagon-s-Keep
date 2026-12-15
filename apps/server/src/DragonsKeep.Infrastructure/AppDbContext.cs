@@ -1,3 +1,4 @@
+using DragonsKeep.Infrastructure.Campaigns;
 using DragonsKeep.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,6 +13,10 @@ namespace DragonsKeep.Infrastructure;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+
+    public DbSet<CampaignMember> CampaignMembers => Set<CampaignMember>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Identity déclare d'abord ses entités (avec ses noms par défaut, AspNetUsers...)...
