@@ -15,10 +15,12 @@
 export const palette = {
   /** Fonds et textes neutres (maquette Figma) */
   neutral: {
+    1000: '#000000',
     950: '#161616',
     800: '#333333',
     500: '#8C8C8C',
     300: '#D9D9D9',
+    200: '#BFBFBF',
     0: '#FFFFFF',
   },
   /** Bleu roi des en-têtes et panneaux (maquette Figma) */
@@ -33,11 +35,13 @@ export const palette = {
     400: '#D5DD00',
     300: '#E4EA4D',
     500: '#B8BF00',
+    /** Variante plus lumineuse, pour le contraste renforcé */
+    200: '#F2F76B',
   },
   /** Turquoise du logo (maquette Figma), décoratif */
   teal: { 400: '#5BBAB6' },
-  red: { 300: '#FF9A90' },
-  green: { 300: '#7EE2A8' },
+  red: { 300: '#FF9A90', 200: '#FFC2BC' },
+  green: { 300: '#7EE2A8', 200: '#B5F2CE' },
 } as const;
 
 export const color = {
@@ -74,6 +78,44 @@ export const color = {
     logo: palette.teal[400],
   },
 } as const;
+
+/**
+ * Variante « contraste renforcé » des couleurs sémantiques (Paramètres de l'application).
+ * Même forme que `color` : seules les valeurs des variables CSS changent. Fonds noirs, texte
+ * blanc pur, bordures claires et accents plus lumineux. Objectif testé : 7:1 pour le texte
+ * (WCAG 1.4.6, niveau AAA) et 4,5:1 pour les contours.
+ */
+export const highContrastColor = {
+  bg: {
+    canvas: palette.neutral[1000],
+    surface: palette.neutral[1000],
+    raised: palette.blue[950],
+    hover: palette.blue[800],
+    header: palette.neutral[1000],
+  },
+  text: {
+    primary: palette.neutral[0],
+    secondary: palette.neutral[0],
+    onAccent: palette.neutral[1000],
+    danger: palette.red[200],
+    success: palette.green[200],
+  },
+  accent: {
+    default: palette.yellow[200],
+    hover: palette.neutral[0],
+    pressed: palette.yellow[400],
+  },
+  border: {
+    subtle: palette.neutral[200],
+    strong: palette.neutral[0],
+  },
+  focus: {
+    ring: palette.yellow[200],
+  },
+  brand: {
+    logo: palette.teal[400],
+  },
+} as const satisfies { [Group in keyof typeof color]: Record<keyof (typeof color)[Group], string> };
 
 export const font = {
   family: {
