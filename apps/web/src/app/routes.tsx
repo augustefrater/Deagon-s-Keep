@@ -73,6 +73,13 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'profil',
+                handle: handle('Profil'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/ProfilePage')).ProfilePage,
+                }),
+              },
+              {
                 path: 'campagnes/:campaignId/musique',
                 handle: handle('Musique'),
                 lazy: async () => ({

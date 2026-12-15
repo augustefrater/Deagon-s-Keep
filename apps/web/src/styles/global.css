@@ -1434,3 +1434,87 @@ abbr[title] {
   margin: 0;
   color: var(--dk-color-text-secondary);
 }
+
+/* --- Pages du menu du compte (Profil, Paramètres, FAQ, Nous contacter) --- */
+
+.dk-page {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.dk-page--narrow {
+  max-width: 40rem;
+}
+
+.dk-profile-summary {
+  margin: 0;
+}
+
+.dk-account-section > .dk-subtitle {
+  margin-bottom: var(--dk-space-4);
+}
+
+.dk-account-section h2,
+.dk-settings__group legend {
+  font-size: var(--dk-font-size-lg);
+}
+
+.dk-form-success {
+  margin: 0;
+  color: var(--dk-color-text-success);
+  font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-field__input--multiline {
+  border-radius: var(--dk-radius-md);
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.dk-button--danger {
+  background: var(--dk-color-bg-canvas);
+  color: var(--dk-color-text-danger);
+  border-color: var(--dk-color-text-danger);
+}
+
+.dk-button--danger[data-hovered],
+.dk-button--danger[data-pressed] {
+  background: var(--dk-color-bg-hover);
+  color: var(--dk-color-text-primary);
+}
+
+.dk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--dk-space-4);
+  background: var(--dk-color-bg-canvas);
+  background: color-mix(in srgb, var(--dk-color-bg-canvas) 85%, transparent);
+}
+
+.dk-modal {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--dk-space-6);
+  background: var(--dk-color-bg-raised);
+  border: 2px solid var(--dk-color-text-danger);
+  border-radius: var(--dk-radius-md);
+  box-shadow: var(--dk-shadow-raised);
+}
+
+.dk-dialog:focus {
+  outline: none;
+}
+
+.dk-dialog h2 {
+  font-size: var(--dk-font-size-xl);
+}
+
+.dk-dialog__actions {
+  justify-content: flex-end;
+}

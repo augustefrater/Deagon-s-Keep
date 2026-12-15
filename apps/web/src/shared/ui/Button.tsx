@@ -9,8 +9,9 @@ import {
  * - `primary` : jaune, l'action principale d'un écran (une seule par zone).
  * - `secondary` : pastille sombre, actions courantes (« Connexion », « Valider »).
  * - `subtle` : pastille bleue, navigation et actions de moindre poids (« Inscription »).
+ * - `danger` : action destructrice et définitive (« Supprimer mon compte »).
  */
-export type Variant = 'primary' | 'secondary' | 'subtle';
+export type Variant = 'primary' | 'secondary' | 'subtle' | 'danger';
 
 function classes(variant: Variant, extra?: string) {
   return ['dk-button', `dk-button--${variant}`, extra].filter(Boolean).join(' ');

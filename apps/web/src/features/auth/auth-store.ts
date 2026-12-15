@@ -4,6 +4,8 @@ import {
   createAuthApi,
   type AccessTokenResponse,
   type Account,
+  type ChangeEmailRequest,
+  type ChangePasswordRequest,
   type RegisterRequest,
 } from '@dragons-keep/api-client';
 import { createStore, useStore } from 'zustand';
@@ -37,6 +39,8 @@ export const authStore = createStore<AuthState>(() => initialState);
 
 /** Client anonyme : les routes d'authentification ne demandent pas de jeton. */
 const authApi = createAuthApi(createApiClient({ baseUrl: config.apiBaseUrl }));
+/** Client du compte connecté : le jeton d'accès est ajouté (et renouvelé) à chaque appel. */
+const accountApi = createAuthApi(createApiClient({ baseUrl: config.apiBaseUrl, getAccessToken }));
 
 async function openSession(tokens: AccessTokenResponse) {
   const account = await authApi.getAccount(tokens.accessToken);
@@ -112,6 +116,35 @@ export async function signIn(email: string, password: string, remember: boolean)
 export async function register(request: RegisterRequest, remember: boolean) {
   await authApi.register(request);
   await signIn(request.email, request.password, remember);
+}
+
+/** Modifie le nom affiché et met à jour le compte en mémoire (en-tête, menu). */
+export async function updateDisplayName(displayName: string) {
+  const account = await accountApi.updateProfile(displayName);
+  authStore.setState({ account });
+}
+
+/**
+ * Email et mot de passe : le serveur révoque les autres sessions et renvoie de nouveaux
+ * jetons. On les garde au même endroit (« Rester connecté » ou non) pour rester connecté.
+ */
+async function replaceSession(tokens: AccessTokenResponse) {
+  tokenStorage.replace(tokens.refreshToken);
+  await openSession(tokens);
+}
+
+export async function changeEmail(request: ChangeEmailRequest) {
+  await replaceSession(await accountApi.changeEmail(request));
+}
+
+export async function changePassword(request: ChangePasswordRequest) {
+  await replaceSession(await accountApi.changePassword(request));
+}
+
+/** Suppression définitive du compte, puis déconnexion. */
+export async function deleteAccount(currentPassword: string) {
+  await accountApi.deleteAccount(currentPassword);
+  closeSession();
 }
 
 /**
