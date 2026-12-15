@@ -28,6 +28,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddAppDatabase();
 builder.Services.AddAppAuthentication();
 builder.Services.AddCampaignAuthorization();
+builder.Services.AddJoinRateLimiting();
 
 // Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
 // Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.
@@ -71,6 +72,9 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+// Après l'authentification et l'autorisation : l'utilisateur est connu (compteur par utilisateur),
+// et une requête sans jeton reçoit 401 sans consommer de tentative.
+app.UseRateLimiter();
 
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();

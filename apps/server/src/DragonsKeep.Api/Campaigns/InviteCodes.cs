@@ -17,4 +17,11 @@ public static class InviteCodes
     /// Pas de nouvel essai en cas de collision : l'index unique sur code protège la base.
     /// </summary>
     public static string Generate() => RandomNumberGenerator.GetString(Alphabet, CampaignInvite.CodeLength);
+
+    /// <summary>
+    /// Met un code saisi sous sa forme stockée : majuscules, sans espaces ni tirets.
+    /// « abcd 2345 » et « ABCD-2345 » désignent donc le même code.
+    /// </summary>
+    public static string Normalize(string input) =>
+        string.Concat(input.Where(c => !char.IsWhiteSpace(c) && c != '-')).ToUpperInvariant();
 }

@@ -103,8 +103,8 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var carol = await factory.CreateSignedInUserAsync();
         var aliceRuns = await alice.CreateCampaignAsync("Campagne d'Alice");
         var bobRuns = await bob.CreateCampaignAsync("Campagne de Bob");
-        await factory.AddPlayerAsync(bobRuns.Id, alice);
-        await factory.AddPlayerAsync(bobRuns.Id, carol);
+        await bob.InvitePlayerAsync(bobRuns.Id, alice);
+        await bob.InvitePlayerAsync(bobRuns.Id, carol);
 
         var mine = await alice.Client.GetFromJsonAsync<MyCampaigns>("/api/campaigns", ApiJson.Options);
 
@@ -155,7 +155,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var gm = await factory.CreateSignedInUserAsync();
         var player = await factory.CreateSignedInUserAsync();
         var created = await gm.CreateCampaignAsync("La Crypte du Roi-Liche");
-        await factory.AddPlayerAsync(created.Id, player);
+        await gm.InvitePlayerAsync(created.Id, player);
 
         var campaign = await gm.Client.GetFromJsonAsync<CampaignDetails>($"/api/campaigns/{created.Id}", ApiJson.Options);
 
@@ -174,7 +174,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var gm = await factory.CreateSignedInUserAsync();
         var player = await factory.CreateSignedInUserAsync();
         var created = await gm.CreateCampaignAsync();
-        await factory.AddPlayerAsync(created.Id, player);
+        await gm.InvitePlayerAsync(created.Id, player);
 
         var response = await player.Client.GetAsync($"/api/campaigns/{created.Id}");
 
@@ -224,7 +224,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var gm = await factory.CreateSignedInUserAsync();
         var player = await factory.CreateSignedInUserAsync();
         var campaign = await gm.CreateCampaignAsync();
-        await factory.AddPlayerAsync(campaign.Id, player);
+        await gm.InvitePlayerAsync(campaign.Id, player);
 
         var response = await gm.Client.DeleteAsync($"/api/campaigns/{campaign.Id}");
 
@@ -249,7 +249,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var gm = await factory.CreateSignedInUserAsync();
         var player = await factory.CreateSignedInUserAsync();
         var campaign = await gm.CreateCampaignAsync();
-        await factory.AddPlayerAsync(campaign.Id, player);
+        await gm.InvitePlayerAsync(campaign.Id, player);
 
         var response = await player.Client.DeleteAsync($"/api/campaigns/{campaign.Id}");
 
@@ -281,7 +281,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var bob = await factory.CreateSignedInUserAsync();
         var aliceRuns = await alice.CreateCampaignAsync();
         var bobRuns = await bob.CreateCampaignAsync();
-        await factory.AddPlayerAsync(bobRuns.Id, alice);
+        await bob.InvitePlayerAsync(bobRuns.Id, alice);
 
         Assert.Equal(HttpStatusCode.NoContent, (await alice.Client.DeleteAsync($"/api/campaigns/{aliceRuns.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await alice.Client.DeleteAsync($"/api/campaigns/{bobRuns.Id}")).StatusCode);
@@ -304,7 +304,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var gm = await factory.CreateSignedInUserAsync();
         var player = await factory.CreateSignedInUserAsync();
         var campaign = await gm.CreateCampaignAsync();
-        await factory.AddPlayerAsync(campaign.Id, player);
+        await gm.InvitePlayerAsync(campaign.Id, player);
 
         await gm.DeleteAccountAsync();
 
@@ -321,8 +321,8 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var otherGm = await factory.CreateSignedInUserAsync();
         var campaign = await gm.CreateCampaignAsync();
         var playerRuns = await player.CreateCampaignAsync();
-        await factory.AddPlayerAsync(campaign.Id, player);
-        await factory.AddPlayerAsync(playerRuns.Id, otherGm);
+        await gm.InvitePlayerAsync(campaign.Id, player);
+        await player.InvitePlayerAsync(playerRuns.Id, otherGm);
 
         await player.DeleteAccountAsync();
 
@@ -343,7 +343,7 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var player = await factory.CreateSignedInUserAsync();
         var outsider = await factory.CreateSignedInUserAsync();
         var campaign = await gm.CreateCampaignAsync();
-        await factory.AddPlayerAsync(campaign.Id, player);
+        await gm.InvitePlayerAsync(campaign.Id, player);
 
         using var scope = factory.Services.CreateScope();
         var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();

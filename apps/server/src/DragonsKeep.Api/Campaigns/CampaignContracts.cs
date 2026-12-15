@@ -4,6 +4,8 @@ namespace DragonsKeep.Api.Campaigns;
 
 public sealed record CreateCampaignRequest(string Name);
 
+public sealed record JoinCampaignRequest(string Code);
+
 /// <summary>Une ligne de la liste « mes campagnes ». <c>PlayerCount</c> ne compte pas le MJ.</summary>
 public sealed record CampaignSummary(Guid Id, string Name, CampaignRole Role, int PlayerCount, DateTimeOffset CreatedAt);
 

@@ -4,6 +4,7 @@ using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace DragonsKeep.Api.Campaigns;
 
@@ -21,6 +22,12 @@ public static class CampaignEndpoints
             .WithSummary("Create a campaign. The signed-in user becomes its game master.");
         group.MapGet("", ListMyCampaignsAsync)
             .WithSummary("List the signed-in user's campaigns, split between those they run (gm) and those they play in (player).");
+        group.MapPost("/join", JoinCampaignAsync)
+            .WithSummary("Join a campaign as a player with an invite code. Limited to 10 attempts per minute.")
+            .RequireRateLimiting(JoinRateLimiting.PolicyName)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
         group.MapGet("/{campaignId:guid}", GetCampaignAsync)
             .WithSummary("Get a campaign and its members. Members only.")
             .RequireAuthorization(CampaignPolicies.Member)
@@ -145,4 +152,72 @@ public static class CampaignEndpoints
         // 0 ligne : la campagne a été supprimée entre la vérification des droits et cette requête.
         return deleted == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
     }
+
+    private static async Task<Results<Ok<CampaignSummary>, ProblemHttpResult>> JoinCampaignAsync(
+        JoinCampaignRequest request,
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        TimeProvider timeProvider)
+    {
+        var userId = principal.GetUserId();
+        var code = InviteCodes.Normalize(request.Code);
+        var now = timeProvider.GetUtcNow();
+
+        // Inconnu, expiré ou révoqué : même réponse dans les trois cas, pour ne rien apprendre à qui devine des codes.
+        var campaignId = await db.CampaignInvites
+            .Where(i => i.Code == code && i.RevokedAt == null && i.ExpiresAt > now)
+            .Select(i => (Guid?)i.CampaignId)
+            .SingleOrDefaultAsync();
+        if (campaignId is null)
+        {
+            return InvalidInviteCode();
+        }
+
+        // Le jeton peut encore être valide alors que le compte a été supprimé entre-temps.
+        if (!await db.Users.AnyAsync(u => u.Id == userId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Account not found.");
+        }
+
+        // Cas courant (y compris le MJ qui saisit son propre code) : une réponse claire, sans passer par une exception.
+        if (await db.CampaignMembers.AnyAsync(m => m.CampaignId == campaignId && m.UserId == userId))
+        {
+            return AlreadyMember();
+        }
+
+        db.CampaignMembers.Add(new CampaignMember { CampaignId = campaignId.Value, UserId = userId, Role = CampaignRole.Player });
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Deux requêtes simultanées du même utilisateur : la clé primaire (campaign_id, user_id) bloque la seconde.
+            return AlreadyMember();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            // La campagne a été supprimée entre la lecture du code et l'insertion : le code n'est plus valide.
+            return InvalidInviteCode();
+        }
+
+        // Même projection que la liste « mes campagnes », pour une seule campagne.
+        var summary = await db.Campaigns
+            .Where(c => c.Id == campaignId)
+            .Select(c => new CampaignSummary(
+                c.Id,
+                c.Name,
+                CampaignRole.Player,
+                c.Members.Count(member => member.Role == CampaignRole.Player),
+                c.CreatedAt))
+            .SingleOrDefaultAsync();
+
+        return summary is null ? InvalidInviteCode() : TypedResults.Ok(summary);
+    }
+
+    private static ProblemHttpResult InvalidInviteCode() =>
+        TypedResults.Problem(statusCode: StatusCodes.Status404NotFound, title: "Invalid or expired invite code.");
+
+    private static ProblemHttpResult AlreadyMember() =>
+        TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "You are already a member of this campaign.");
 }
