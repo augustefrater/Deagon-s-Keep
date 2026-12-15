@@ -12,6 +12,8 @@ export {
   type AccessTokenResponse,
   type Account,
   type AuthApi,
+  type ChangeEmailRequest,
+  type ChangePasswordRequest,
   type LoginRequest,
   type RegisterRequest,
 } from './http/auth.ts';

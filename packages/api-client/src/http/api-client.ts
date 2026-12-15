@@ -42,7 +42,8 @@ export interface ApiClient {
   post<T>(path: string, body?: unknown, init?: RequestInit): Promise<T>;
   put<T>(path: string, body?: unknown, init?: RequestInit): Promise<T>;
   patch<T>(path: string, body?: unknown, init?: RequestInit): Promise<T>;
-  delete<T = void>(path: string, init?: RequestInit): Promise<T>;
+  /** `body` : certaines routes (suppression du compte) demandent un corps, même en DELETE. */
+  delete<T = void>(path: string, body?: unknown, init?: RequestInit): Promise<T>;
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails | undefined> {
@@ -91,6 +92,6 @@ export function createApiClient({
     post: (path, body, init) => request('POST', path, body, init),
     put: (path, body, init) => request('PUT', path, body, init),
     patch: (path, body, init) => request('PATCH', path, body, init),
-    delete: (path, init) => request('DELETE', path, undefined, init),
+    delete: (path, body, init) => request('DELETE', path, body, init),
   };
 }
