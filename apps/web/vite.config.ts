@@ -1,13 +1,14 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url';
 
-import { toCssStylesheet } from '@dragons-keep/design-tokens';
+import { toCssStylesheet, toHighContrastStylesheet } from '@dragons-keep/design-tokens';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * Injecte les jetons de la charte en variables CSS dans index.html, au build comme en
- * développement : les styles sont disponibles dès le premier rendu, sans script.
+ * développement : les styles sont disponibles dès le premier rendu, sans script. La variante
+ * « contraste renforcé » s'applique quand `<html>` porte `data-high-contrast` (Paramètres).
  */
 function designTokens(): Plugin {
   return {
@@ -16,7 +17,7 @@ function designTokens(): Plugin {
       {
         tag: 'style',
         attrs: { 'data-design-tokens': '' },
-        children: toCssStylesheet(),
+        children: toCssStylesheet() + toHighContrastStylesheet(),
         injectTo: 'head-prepend',
       },
     ],

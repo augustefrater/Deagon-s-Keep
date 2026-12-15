@@ -88,7 +88,14 @@ export const routes: RouteObject[] = [
               },
             ],
           },
-          // FAQ et contact : ouverts aussi aux visiteurs
+          // Paramètres, FAQ et contact : ouverts aussi aux visiteurs
+          {
+            path: 'parametres',
+            handle: handle('Paramètres'),
+            lazy: async () => ({
+              Component: (await import('@/pages/SettingsPage')).SettingsPage,
+            }),
+          },
           {
             path: 'faq',
             handle: handle('Foire aux questions'),
