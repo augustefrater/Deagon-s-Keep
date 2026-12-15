@@ -3,6 +3,7 @@ using DragonsKeep.Api.Auth;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 
 namespace DragonsKeep.Api.Campaigns;
 
@@ -18,6 +19,10 @@ public static class CampaignEndpoints
 
         group.MapPost("", CreateCampaignAsync)
             .WithSummary("Create a campaign. The signed-in user becomes its game master.");
+        group.MapGet("/{campaignId:guid}", GetCampaignAsync)
+            .WithSummary("Get a campaign and its members. Members only.")
+            .RequireAuthorization(CampaignPolicies.Member)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return routes;
     }
@@ -59,5 +64,39 @@ public static class CampaignEndpoints
                 CampaignRole.Gm,
                 campaign.CreatedAt,
                 [new CampaignMemberResponse(user.Id, user.DisplayName, gm.Role, gm.CreatedAt)]));
+    }
+
+    private static async Task<Results<Ok<CampaignDetails>, NotFound>> GetCampaignAsync(
+        Guid campaignId,
+        HttpContext httpContext,
+        AppDbContext db)
+    {
+        // Une seule requête SQL : la campagne et ses membres (nom affiché, jamais l'email).
+        var campaign = await db.Campaigns
+            .Where(c => c.Id == campaignId)
+            .Select(c => new
+            {
+                c.Id,
+                c.Name,
+                c.CreatedAt,
+                Members = c.Members
+                    .OrderBy(m => m.CreatedAt)
+                    .Select(m => new CampaignMemberResponse(m.UserId, m.User.DisplayName, m.Role, m.CreatedAt))
+                    .ToList(),
+            })
+            .SingleOrDefaultAsync();
+
+        // Supprimée entre la vérification des droits et cette requête.
+        if (campaign is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        return TypedResults.Ok(new CampaignDetails(
+            campaign.Id,
+            campaign.Name,
+            httpContext.GetCampaignRole(),
+            campaign.CreatedAt,
+            campaign.Members));
     }
 }

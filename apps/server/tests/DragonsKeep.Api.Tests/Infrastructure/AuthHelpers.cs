@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using DragonsKeep.Api.Account;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 
 namespace DragonsKeep.Api.Tests.Infrastructure;
@@ -40,8 +41,9 @@ internal static class AuthHelpers
         (await client.RegisterAsync(email)).EnsureSuccessStatusCode();
         var tokens = await (await client.LoginAsync(email)).ReadTokensAsync();
         client.UseAccessToken(tokens.AccessToken);
-        return new SignedInUser(client, email, tokens);
+        var account = await client.GetFromJsonAsync<AccountResponse>("/api/account");
+        return new SignedInUser(account!.Id, client, email, tokens);
     }
 }
 
-internal sealed record SignedInUser(HttpClient Client, string Email, AccessTokenResponse Tokens);
+internal sealed record SignedInUser(Guid Id, HttpClient Client, string Email, AccessTokenResponse Tokens);

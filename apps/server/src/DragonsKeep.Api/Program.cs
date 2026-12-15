@@ -27,6 +27,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddAppDatabase();
 builder.Services.AddAppAuthentication();
+builder.Services.AddCampaignAuthorization();
 
 // Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
 // Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.

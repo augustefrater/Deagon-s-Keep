@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.Tests.Infrastructure;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -96,4 +98,100 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Get_AsGm_ReturnsCampaignWithMembers()
+    {
+        var gm = await factory.CreateSignedInUserAsync();
+        var player = await factory.CreateSignedInUserAsync();
+        var created = await gm.CreateCampaignAsync("La Crypte du Roi-Liche");
+        await factory.AddPlayerAsync(created.Id, player);
+
+        var campaign = await gm.Client.GetFromJsonAsync<CampaignDetails>($"/api/campaigns/{created.Id}", ApiJson.Options);
+
+        Assert.NotNull(campaign);
+        Assert.Equal("La Crypte du Roi-Liche", campaign.Name);
+        Assert.Equal(CampaignRole.Gm, campaign.Role);
+        Assert.Collection(
+            campaign.Members,
+            member => Assert.Equal((gm.Id, CampaignRole.Gm), (member.UserId, member.Role)),
+            member => Assert.Equal((player.Id, CampaignRole.Player), (member.UserId, member.Role)));
+    }
+
+    [Fact]
+    public async Task Get_AsPlayer_ReturnsPlayerRoleAndNoEmails()
+    {
+        var gm = await factory.CreateSignedInUserAsync();
+        var player = await factory.CreateSignedInUserAsync();
+        var created = await gm.CreateCampaignAsync();
+        await factory.AddPlayerAsync(created.Id, player);
+
+        var response = await player.Client.GetAsync($"/api/campaigns/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(gm.Email, json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(player.Email, json, StringComparison.OrdinalIgnoreCase);
+        var campaign = await response.Content.ReadFromJsonAsync<CampaignDetails>(ApiJson.Options);
+        Assert.Equal(CampaignRole.Player, campaign!.Role);
+        Assert.Equal(2, campaign.Members.Count);
+    }
+
+    [Fact]
+    public async Task Get_AsNonMember_Returns404LikeAnUnknownCampaign()
+    {
+        var gm = await factory.CreateSignedInUserAsync();
+        var outsider = await factory.CreateSignedInUserAsync();
+        var created = await gm.CreateCampaignAsync();
+
+        var notMember = await outsider.Client.GetAsync($"/api/campaigns/{created.Id}");
+        var unknown = await outsider.Client.GetAsync($"/api/campaigns/{Guid.CreateVersion7()}");
+
+        // Même réponse dans les deux cas : un non-membre ne peut pas savoir si la campagne existe.
+        Assert.Equal(HttpStatusCode.NotFound, notMember.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal("application/problem+json", notMember.Content.Headers.ContentType?.MediaType);
+        var notMemberProblem = await notMember.Content.ReadFromJsonAsync<ProblemDetails>();
+        var unknownProblem = await unknown.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal(unknownProblem!.Title, notMemberProblem!.Title);
+        Assert.Equal(unknownProblem.Detail, notMemberProblem.Detail);
+    }
+
+    [Fact]
+    public async Task Get_WithoutToken_Returns401()
+    {
+        var gm = await factory.CreateSignedInUserAsync();
+        var created = await gm.CreateCampaignAsync();
+
+        var response = await factory.CreateClient().GetAsync($"/api/campaigns/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Policies_WithCampaignIdAsResource_CheckTheRoleOutsideHttpRoutes()
+    {
+        // Chemin qu'utiliseront les hubs SignalR : le campaignId est passé explicitement, sans route HTTP.
+        var gm = await factory.CreateSignedInUserAsync();
+        var player = await factory.CreateSignedInUserAsync();
+        var outsider = await factory.CreateSignedInUserAsync();
+        var campaign = await gm.CreateCampaignAsync();
+        await factory.AddPlayerAsync(campaign.Id, player);
+
+        using var scope = factory.Services.CreateScope();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        async Task<bool> IsAllowedAsync(SignedInUser user, string policy) =>
+            (await authorization.AuthorizeAsync(PrincipalOf(user), campaign.Id, policy)).Succeeded;
+
+        Assert.True(await IsAllowedAsync(gm, CampaignPolicies.Member));
+        Assert.True(await IsAllowedAsync(gm, CampaignPolicies.Gm));
+        Assert.True(await IsAllowedAsync(player, CampaignPolicies.Member));
+        Assert.False(await IsAllowedAsync(player, CampaignPolicies.Gm));
+        Assert.False(await IsAllowedAsync(outsider, CampaignPolicies.Member));
+        Assert.False(await IsAllowedAsync(outsider, CampaignPolicies.Gm));
+    }
+
+    // Utilisateur authentifié tel que le verrait un hub : seul l'identifiant (NameIdentifier) compte.
+    private static ClaimsPrincipal PrincipalOf(SignedInUser user) =>
+        new(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())], authenticationType: "Test"));
 }
