@@ -17,6 +17,15 @@ internal static class CampaignHelpers
         return campaign ?? throw new InvalidOperationException("Empty campaign response.");
     }
 
+    /// <summary>Crée une invitation via l'API, en tant que MJ de la campagne.</summary>
+    public static async Task<CampaignInviteResponse> CreateInviteAsync(this SignedInUser gm, Guid campaignId)
+    {
+        var response = await gm.Client.PostAsync($"/api/campaigns/{campaignId}/invites", content: null);
+        response.EnsureSuccessStatusCode();
+        var invite = await response.Content.ReadFromJsonAsync<CampaignInviteResponse>(ApiJson.Options);
+        return invite ?? throw new InvalidOperationException("Empty invite response.");
+    }
+
     /// <summary>
     /// Ajoute un joueur directement en base, pour préparer un test.
     /// TODO (feature « rejoindre ») : remplacer par le vrai parcours, invitation puis join, là où c'est naturel.

@@ -20,3 +20,13 @@ public sealed record CampaignDetails(
 
 /// <summary>Un membre tel que les autres membres le voient : jamais son email.</summary>
 public sealed record CampaignMemberResponse(Guid UserId, string DisplayName, CampaignRole Role, DateTimeOffset JoinedAt);
+
+/// <summary>
+/// Une invitation, vue par le MJ. Le nom évite le conflit avec l'entité <see cref="CampaignInvite"/>,
+/// comme <see cref="CampaignMemberResponse"/>.
+/// </summary>
+public sealed record CampaignInviteResponse(Guid Id, string Code, DateTimeOffset ExpiresAt, DateTimeOffset CreatedAt)
+{
+    public static CampaignInviteResponse From(CampaignInvite invite) =>
+        new(invite.Id, invite.Code, invite.ExpiresAt, invite.CreatedAt);
+}

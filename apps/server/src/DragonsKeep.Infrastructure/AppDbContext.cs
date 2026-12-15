@@ -17,6 +17,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<CampaignMember> CampaignMembers => Set<CampaignMember>();
 
+    public DbSet<CampaignInvite> CampaignInvites => Set<CampaignInvite>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Identity déclare d'abord ses entités (avec ses noms par défaut, AspNetUsers...)...

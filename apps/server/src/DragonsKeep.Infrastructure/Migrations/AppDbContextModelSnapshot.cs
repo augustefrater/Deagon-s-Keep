@@ -53,6 +53,59 @@ namespace DragonsKeep.Infrastructure.Migrations
                     b.ToTable("campaigns", "campaign");
                 });
 
+            modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.CampaignInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_invites");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_invites_campaign_id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_campaign_invites_code");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_campaign_invites_created_by");
+
+                    b.ToTable("campaign_invites", "campaign");
+                });
+
             modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.CampaignMember", b =>
                 {
                     b.Property<Guid>("CampaignId")
@@ -349,6 +402,23 @@ namespace DragonsKeep.Infrastructure.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", "identity");
+                });
+
+            modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.CampaignInvite", b =>
+                {
+                    b.HasOne("DragonsKeep.Infrastructure.Campaigns.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_invites_campaigns_campaign_id");
+
+                    b.HasOne("DragonsKeep.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_invites_users_created_by");
                 });
 
             modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.CampaignMember", b =>

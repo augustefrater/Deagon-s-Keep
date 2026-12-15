@@ -75,5 +75,6 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 app.MapCampaignEndpoints();
+app.MapCampaignInviteEndpoints();
 
 await app.RunAsync();
