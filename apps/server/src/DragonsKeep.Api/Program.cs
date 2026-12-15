@@ -1,5 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using DragonsKeep.Api.Account;
 using DragonsKeep.Api.Auth;
+using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.OpenApi;
 using DragonsKeep.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +21,14 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     // au lieu d'un null qui passerait inaperçu jusqu'à une NullReferenceException.
     options.SerializerOptions.RespectNullableAnnotations = true;
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
+    // Enums en texte camelCase (ex. CampaignRole.Gm → "gm"), comme en base, plutôt qu'en entier.
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 
 builder.Services.AddAppDatabase();
 builder.Services.AddAppAuthentication();
+builder.Services.AddCampaignAuthorization();
+builder.Services.AddJoinRateLimiting();
 
 // Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
 // Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.
@@ -65,8 +72,13 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+// Après l'authentification et l'autorisation : l'utilisateur est connu (compteur par utilisateur),
+// et une requête sans jeton reçoit 401 sans consommer de tentative.
+app.UseRateLimiter();
 
 app.MapAuthEndpoints();
 app.MapAccountEndpoints();
+app.MapCampaignEndpoints();
+app.MapCampaignInviteEndpoints();
 
 await app.RunAsync();
