@@ -19,6 +19,8 @@ public static class CampaignEndpoints
 
         group.MapPost("", CreateCampaignAsync)
             .WithSummary("Create a campaign. The signed-in user becomes its game master.");
+        group.MapGet("", ListMyCampaignsAsync)
+            .WithSummary("List the signed-in user's campaigns, split between those they run (gm) and those they play in (player).");
         group.MapGet("/{campaignId:guid}", GetCampaignAsync)
             .WithSummary("Get a campaign and its members. Members only.")
             .RequireAuthorization(CampaignPolicies.Member)
@@ -64,6 +66,33 @@ public static class CampaignEndpoints
                 CampaignRole.Gm,
                 campaign.CreatedAt,
                 [new CampaignMemberResponse(user.Id, user.DisplayName, gm.Role, gm.CreatedAt)]));
+    }
+
+    private static async Task<Ok<MyCampaigns>> ListMyCampaignsAsync(ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = principal.GetUserId();
+
+        // Une seule requête SQL (point d'extension 4) : le nombre de joueurs est une sous-requête
+        // dans le SELECT, rien n'est chargé en mémoire et il n'y a pas de requête par campagne.
+        // lastPlayedAt ou un nombre de personnages s'ajouteront ici, en une ligne chacun.
+        // Jointure explicite : CampaignMember n'a pas de navigation vers Campaign, inutile d'en ajouter une.
+        var summaries = await (
+            from membership in db.CampaignMembers
+            where membership.UserId == userId
+            join campaign in db.Campaigns on membership.CampaignId equals campaign.Id
+            orderby campaign.CreatedAt descending, campaign.Id descending
+            select new CampaignSummary(
+                campaign.Id,
+                campaign.Name,
+                membership.Role,
+                campaign.Members.Count(member => member.Role == CampaignRole.Player),
+                campaign.CreatedAt))
+            .ToListAsync();
+
+        // Le tri est fait par la base ; on ne fait ici que répartir le résultat, qui garde son ordre.
+        return TypedResults.Ok(new MyCampaigns(
+            [.. summaries.Where(s => s.Role == CampaignRole.Gm)],
+            [.. summaries.Where(s => s.Role == CampaignRole.Player)]));
     }
 
     private static async Task<Results<Ok<CampaignDetails>, NotFound>> GetCampaignAsync(

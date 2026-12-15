@@ -100,6 +100,60 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task List_SplitsCampaignsByRole_WithPlayerCountWithoutGm()
+    {
+        var alice = await factory.CreateSignedInUserAsync();
+        var bob = await factory.CreateSignedInUserAsync();
+        var carol = await factory.CreateSignedInUserAsync();
+        var aliceRuns = await alice.CreateCampaignAsync("Campagne d'Alice");
+        var bobRuns = await bob.CreateCampaignAsync("Campagne de Bob");
+        await factory.AddPlayerAsync(bobRuns.Id, alice);
+        await factory.AddPlayerAsync(bobRuns.Id, carol);
+
+        var mine = await alice.Client.GetFromJsonAsync<MyCampaigns>("/api/campaigns", ApiJson.Options);
+
+        Assert.NotNull(mine);
+        var gm = Assert.Single(mine.Gm);
+        Assert.Equal((aliceRuns.Id, "Campagne d'Alice", CampaignRole.Gm, 0), (gm.Id, gm.Name, gm.Role, gm.PlayerCount));
+        var player = Assert.Single(mine.Player);
+        Assert.Equal((bobRuns.Id, "Campagne de Bob", CampaignRole.Player, 2), (player.Id, player.Name, player.Role, player.PlayerCount));
+    }
+
+    [Fact]
+    public async Task List_SortsEachListByMostRecentFirst()
+    {
+        var gm = await factory.CreateSignedInUserAsync();
+        var first = await gm.CreateCampaignAsync("Première");
+        var second = await gm.CreateCampaignAsync("Deuxième");
+        var third = await gm.CreateCampaignAsync("Troisième");
+
+        var mine = await gm.Client.GetFromJsonAsync<MyCampaigns>("/api/campaigns", ApiJson.Options);
+
+        Assert.Equal([third.Id, second.Id, first.Id], mine!.Gm.Select(c => c.Id));
+        Assert.Empty(mine.Player);
+    }
+
+    [Fact]
+    public async Task List_ForUserWithoutCampaigns_ReturnsTwoEmptyLists()
+    {
+        var newcomer = await factory.CreateSignedInUserAsync();
+        await (await factory.CreateSignedInUserAsync()).CreateCampaignAsync("Pas la sienne");
+
+        var json = await newcomer.Client.GetStringAsync("/api/campaigns");
+
+        // Le front reçoit toujours les deux clés, jamais null.
+        Assert.Equal("""{"gm":[],"player":[]}""", json);
+    }
+
+    [Fact]
+    public async Task List_WithoutToken_Returns401()
+    {
+        var response = await factory.CreateClient().GetAsync("/api/campaigns");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Get_AsGm_ReturnsCampaignWithMembers()
     {
         var gm = await factory.CreateSignedInUserAsync();
