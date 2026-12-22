@@ -1,0 +1,160 @@
+{
+  "alert": {
+    "benefits": {
+      "initiative-proficiency": {
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "initiative",
+            "addProficiencyBonus": true
+          }
+        ]
+      }
+    }
+  },
+  "magic-initiate": {
+    "choices": [
+      {
+        "key": "spellList",
+        "kind": "spellList",
+        "count": 1,
+        "options": ["cleric", "druid", "wizard"]
+      },
+      {
+        "key": "spellcastingAbility",
+        "kind": "spellcastingAbility",
+        "count": 1,
+        "options": ["int", "wis", "cha"]
+      },
+      {
+        "key": "cantrips",
+        "kind": "cantrip",
+        "count": 2
+      },
+      {
+        "key": "spell",
+        "kind": "spell",
+        "count": 1,
+        "maxSpellLevel": 1
+      }
+    ]
+  },
+  "savage-attacker": {},
+  "skilled": {
+    "choices": [
+      {
+        "key": "proficiencies",
+        "kind": "skillOrTool",
+        "count": 3
+      }
+    ]
+  },
+  "ability-score-improvement": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 2,
+        "scoreMaximum": 20
+      }
+    ]
+  },
+  "grappler": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "options": ["str", "dex"],
+        "scoreMaximum": 20
+      }
+    ]
+  },
+  "archery": {},
+  "defense": {
+    "benefits": {
+      "defense": {
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "armorClass",
+            "value": 1,
+            "when": "armored"
+          }
+        ]
+      }
+    }
+  },
+  "great-weapon-fighting": {},
+  "two-weapon-fighting": {},
+  "boon-of-combat-prowess": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-dimensional-travel": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-fate": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-irresistible-offense": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-spell-recall": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-the-night-spirit": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  },
+  "boon-of-truesight": {
+    "choices": [
+      {
+        "key": "abilityScores",
+        "kind": "abilityScoreIncrease",
+        "count": 1,
+        "scoreMaximum": 30
+      }
+    ]
+  }
+}

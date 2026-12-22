@@ -18,7 +18,10 @@ public sealed record FeatDefinition : RulesDefinition
     public IReadOnlyList<FeatureDefinition> Benefits { get; init; } = [];
 }
 
-/// <summary>Prérequis d'un don : un niveau minimal, et une caractéristique au moins égale à AbilityMinimum parmi Abilities.</summary>
+/// <summary>
+/// Prérequis d'un don : un niveau minimal, une caractéristique au moins égale à AbilityMinimum parmi Abilities,
+/// et une aptitude (style de combat, incantation). Toutes les conditions présentes doivent être remplies.
+/// </summary>
 public sealed record FeatPrerequisite
 {
     public int? MinimumLevel { get; init; }
@@ -27,6 +30,12 @@ public sealed record FeatPrerequisite
     public IReadOnlyList<Ability> Abilities { get; init; } = [];
 
     public int? AbilityMinimum { get; init; }
+
+    /// <summary>« Spellcasting Feature » : une classe qui lance des sorts (Don du rappel de sort).</summary>
+    public bool RequiresSpellcasting { get; init; }
+
+    /// <summary>« Fighting Style Feature » : les dons de style de combat, pris avec l'aptitude Style de combat.</summary>
+    public bool RequiresFightingStyle { get; init; }
 }
 
 public enum FeatCategory

@@ -5,7 +5,7 @@ namespace DragonsKeep.SrdImport;
 
 /// <summary>
 /// Vérifie que chaque slug cité par un complément existe dans le contenu importé : une compétence, un outil,
-/// une langue ou un sort mal orthographié ferait sinon échouer le moteur bien plus tard, chez un joueur.
+/// une langue, un sort ou un don mal orthographié ferait sinon échouer le moteur bien plus tard, chez un joueur.
 /// </summary>
 internal sealed class ReferenceCheck
 {
@@ -21,13 +21,17 @@ internal sealed class ReferenceCheck
     private readonly HashSet<string> _weapons;
     private readonly HashSet<string> _masteryWeapons;
     private readonly HashSet<string> _spellcastingClasses;
+    private readonly HashSet<string> _skillsAndTools;
+    private readonly Dictionary<string, FeatDefinition> _feats;
+    private readonly HashSet<string> _featSlugs;
 
     public ReferenceCheck(
         IEnumerable<SkillEntry> skills,
         IEnumerable<LanguageEntry> languages,
         IEnumerable<SpellEntry> spells,
         IEnumerable<ItemEntry> items,
-        IEnumerable<ClassEntry> classes)
+        IEnumerable<ClassEntry> classes,
+        IEnumerable<FeatEntry> feats)
     {
         _skills = [.. skills.Select(s => s.Slug)];
         _languages = [.. languages.Select(l => l.Slug)];
@@ -39,6 +43,10 @@ internal sealed class ReferenceCheck
         _masteryWeapons = [.. items.Where(i => i.Data.Weapon?.Mastery is not null).Select(i => i.Slug)];
         // Initié à la magie choisit la liste d'une classe qui lance des sorts.
         _spellcastingClasses = [.. classes.Where(c => c.Data.Spellcasting is not null).Select(c => c.Slug)];
+        // Le don Doué mélange compétences et outils dans un même choix.
+        _skillsAndTools = [.. _skills, .. _tools];
+        _feats = feats.ToDictionary(f => f.Slug, f => f.Data);
+        _featSlugs = [.. _feats.Keys];
     }
 
     public void Check(SpeciesDefinition species)
@@ -58,14 +66,36 @@ internal sealed class ReferenceCheck
         var context = $"backgrounds.json, {background.Slug}";
         CheckProficiencies(background.Proficiencies, context);
         CheckChoices(background.Choices, context);
-        foreach (var (key, options) in background.OriginFeat.FixedChoices)
+
+        var grant = background.OriginFeat;
+        if (!_feats.TryGetValue(grant.Feat, out var feat) || feat.Category != FeatCategory.Origin)
         {
-            // TODO (import des dons) : vérifier la clé contre les choix du don, et OriginFeat.Feat contre rules.feats.
-            if (key == "spellList")
+            throw new InvalidDataException($"{context} : « {grant.Feat} » n'est pas un don d'origine.");
+        }
+
+        // Un choix fixé par l'historique (Acolyte : Initié à la magie, liste du clerc) est un choix du don,
+        // avec autant d'options que le don en demande, et des options que ce choix permet.
+        foreach (var (key, options) in grant.FixedChoices)
+        {
+            var choice = feat.Choices.SingleOrDefault(c => c.Key == key)
+                ?? throw new InvalidDataException($"{context} : le don « {feat.Slug} » n'a pas de choix « {key} ».");
+            if (options.Count != choice.Count)
             {
-                options.ToList().ForEach(option => Require(_spellcastingClasses, option, $"{context} : liste de sorts"));
+                throw new InvalidDataException($"{context} : le choix « {key} » du don « {feat.Slug} » demande {choice.Count} option(s), {options.Count} fixée(s).");
+            }
+
+            if (KnownOptions(choice, context, lineages: null, subclasses: null) is { } known)
+            {
+                options.ToList().ForEach(option => Require(known, option, $"{context} : option fixée du choix « {key} »"));
             }
         }
+    }
+
+    public void Check(FeatDefinition feat)
+    {
+        var context = $"feats.json, {feat.Slug}";
+        CheckFeatures(feat.Benefits, context);
+        CheckChoices(feat.Choices, context);
     }
 
     public void Check(ClassDefinition definition)
@@ -148,39 +178,41 @@ internal sealed class ReferenceCheck
                 continue;
             }
 
-            // null : options pas encore vérifiables (les dons arrivent avec leur import), ou produites par
-            // l'importeur lui-même (taille).
-            var known = choice.Kind switch
-            {
-                ChoiceKind.Skill or ChoiceKind.Expertise => _skills,
-                ChoiceKind.Tool => _tools,
-                ChoiceKind.Language => _languages,
-                ChoiceKind.Cantrip => _cantrips,
-                ChoiceKind.Spell => _spells,
-                ChoiceKind.SpellList => _spellcastingClasses,
-                ChoiceKind.SpellcastingAbility or ChoiceKind.AbilityScoreIncrease => _abilities,
-                ChoiceKind.Lineage => lineages ?? throw new InvalidDataException($"{context} : choix de lignée hors d'une espèce."),
-                ChoiceKind.Subclass => subclasses ?? throw new InvalidDataException($"{context} : choix de sous-classe hors d'une classe."),
-                ChoiceKind.WeaponMastery => _masteryWeapons,
-                _ => null,
-            };
-
+            var known = KnownOptions(choice, context, lineages, subclasses);
             if (choice.Kind is ChoiceKind.Lineage or ChoiceKind.Subclass && known!.Count == 0)
             {
                 throw new InvalidDataException($"{context} : choix « {choice.Key} » sans {(choice.Kind == ChoiceKind.Lineage ? "lignée" : "sous-classe")} déclarée.");
             }
 
-            if (known is null)
+            if (known is not null)
             {
-                continue;
-            }
-
-            foreach (var option in choice.Options)
-            {
-                Require(known, option, what);
+                choice.Options.ToList().ForEach(option => Require(known, option, what));
             }
         }
     }
+
+    /// <summary>Les slugs qu'un choix peut proposer. null : options produites par l'importeur lui-même (taille).</summary>
+    private HashSet<string>? KnownOptions(
+        ChoiceDefinition choice,
+        string context,
+        HashSet<string>? lineages,
+        HashSet<string>? subclasses) => choice.Kind switch
+        {
+            ChoiceKind.Skill or ChoiceKind.Expertise => _skills,
+            ChoiceKind.SkillOrTool => _skillsAndTools,
+            ChoiceKind.Tool => _tools,
+            ChoiceKind.Language => _languages,
+            ChoiceKind.Cantrip => _cantrips,
+            ChoiceKind.Spell => _spells,
+            ChoiceKind.SpellList => _spellcastingClasses,
+            ChoiceKind.SpellcastingAbility or ChoiceKind.AbilityScoreIncrease => _abilities,
+            ChoiceKind.Feat => _featSlugs,
+            ChoiceKind.Lineage => lineages ?? throw new InvalidDataException($"{context} : choix de lignée hors d'une espèce."),
+            ChoiceKind.Subclass => subclasses ?? throw new InvalidDataException($"{context} : choix de sous-classe hors d'une classe."),
+            ChoiceKind.WeaponMastery => _masteryWeapons,
+            ChoiceKind.Size => null,
+            _ => throw new InvalidDataException($"{context} : choix « {choice.Key} » de type {choice.Kind} non vérifié."),
+        };
 
     private static void Require(HashSet<string> known, string slug, string what)
     {

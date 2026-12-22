@@ -40,6 +40,8 @@ public sealed record ChoiceDefinition
 public enum ChoiceKind
 {
     Skill,
+    /// <summary>Compétences ou outils, mélangés (don Doué : trois au choix).</summary>
+    SkillOrTool,
     Expertise,
     Tool,
     Language,

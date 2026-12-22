@@ -180,6 +180,47 @@ public sealed class SrdImporterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Import_ReadsFeatsWithPrerequisitesChoicesAndEffects()
+    {
+        var result = await ImportAsync(SrdFiles.Repository);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var entries = await db.Feats.Where(f => f.RulesetVersionId == result.RulesetVersionId).ToListAsync();
+        var feats = entries.ToDictionary(f => f.Slug, f => f.Data);
+
+        // 17 dons du SRD 5.2.1 : 4 d'origine, 2 généraux, 4 styles de combat, 7 faveurs épiques.
+        Assert.Equal(17, feats.Count);
+        Assert.Equal([4, 2, 4, 7], Enum.GetValues<FeatCategory>().Select(c => entries.Count(f => f.Category == c)));
+        Assert.All(entries, f => Assert.Equal(f.Category, f.Data.Category));
+
+        var alert = Assert.IsType<ModifierEffect>(feats["alert"].Benefits.Single(b => b.Slug == "initiative-proficiency").Effects.Single());
+        Assert.Equal((ModifierTarget.Initiative, true), (alert.Target, alert.AddProficiencyBonus));
+        Assert.Equal(["initiative-proficiency", "initiative-swap"], feats["alert"].Benefits.Select(b => b.Slug));
+
+        // Les clés des choix d'Initié à la magie sont celles du build (section 4.3 du document).
+        var magicInitiate = feats["magic-initiate"];
+        Assert.True(magicInitiate.Repeatable);
+        Assert.Null(magicInitiate.Prerequisite);
+        Assert.Equal(["spellList", "spellcastingAbility", "cantrips", "spell"], magicInitiate.Choices.Select(c => c.Key));
+        Assert.Equal(1, magicInitiate.Choices.Single(c => c.Key == "spell").MaxSpellLevel);
+        Assert.False(feats["alert"].Repeatable);
+
+        // Un bénéfice sans nom prend le slug et le nom du don.
+        var savageAttacker = feats["savage-attacker"].Benefits.Single();
+        Assert.Equal(("savage-attacker", "Savage Attacker"), (savageAttacker.Slug, savageAttacker.Name));
+
+        var grappler = feats["grappler"].Prerequisite!;
+        Assert.Equal(4, grappler.MinimumLevel);
+        Assert.Equal([Ability.Strength, Ability.Dexterity], grappler.Abilities);
+        Assert.Equal(13, grappler.AbilityMinimum);
+        Assert.True(feats["archery"].Prerequisite!.RequiresFightingStyle);
+        Assert.Equal((19, true), (feats["boon-of-spell-recall"].Prerequisite!.MinimumLevel, feats["boon-of-spell-recall"].Prerequisite!.RequiresSpellcasting));
+        Assert.Equal(30, feats["boon-of-fate"].Choices.Single().ScoreMaximum);
+        Assert.Equal(ChoiceKind.SkillOrTool, feats["skilled"].Choices.Single().Kind);
+    }
+
+    [Fact]
     public async Task Import_SameContentTwice_KeepsOneVersion()
     {
         var first = await ImportAsync(SrdFiles.Repository);
@@ -316,6 +357,43 @@ public sealed class SrdImporterTests(ApiFactory factory)
 
         var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
         Assert.Contains(expectedMessage, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("originFeat", "« grappler » n'est pas un don d'origine")]
+    [InlineData("fixedChoiceKey", "le don « magic-initiate » n'a pas de choix « spellLists »")]
+    [InlineData("fixedChoiceCount", "demande 1 option(s), 2 fixée(s)")]
+    [InlineData("fixedChoiceOption", "« fighter »")]
+    [InlineData("featOption", "« alertt »")]
+    [InlineData("benefit", "bénéfices absents de la source : initiative-proficiencyy")]
+    public async Task Import_WithInvalidFeatReference_Fails(string change, string expectedMessage)
+    {
+        using var copy = new SrdCopy();
+        var (file, edit) = change switch
+        {
+            "originFeat" => ("backgrounds.json", (Action<JsonNode>)(b => b["criminal"]!["originFeat"]!["feat"] = "grappler")),
+            "fixedChoiceKey" => ("backgrounds.json", b => b["acolyte"]!["originFeat"]!["fixedChoices"] = new JsonObject { ["spellLists"] = new JsonArray("cleric") }),
+            "fixedChoiceCount" => ("backgrounds.json", b => b["acolyte"]!["originFeat"]!["fixedChoices"]!["spellList"] = new JsonArray("cleric", "druid")),
+            "fixedChoiceOption" => ("backgrounds.json", b => b["acolyte"]!["originFeat"]!["fixedChoices"]!["spellList"] = new JsonArray("fighter")),
+            "featOption" => ("species.json", s => s["human"]!["choices"]!.AsArray().Single(c => (string?)c!["key"] == "originFeat")!["options"]![0] = "alertt"),
+            _ => ("feats.json", f => f["alert"]!["benefits"]!["initiative-proficiencyy"] = f["alert"]!["benefits"]!["initiative-proficiency"]!.DeepClone()),
+        };
+        await EditEffectsAsync(copy, file, edit);
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains(expectedMessage, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Import_WithUnreadableFeatPrerequisite_Fails()
+    {
+        using var copy = new SrdCopy();
+        var feats = JsonNode.Parse(await File.ReadAllTextAsync(copy.SnapshotFile("Feat.json")))!.AsArray();
+        feats.Single(f => (string?)f!["pk"] == "srd-2024_grappler")!["fields"]!["prerequisite"] = "Level 4+, Elf Species";
+        await File.WriteAllTextAsync(copy.SnapshotFile("Feat.json"), feats.ToJsonString());
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains("prérequis illisible « Elf Species »", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -198,3 +198,22 @@ internal sealed class ClassFeatureItemFields : ChildFields
 
     public string? ColumnValue { get; init; }
 }
+
+/// <summary>Feat.json. Type est la catégorie (« Origin », « General », « Fighting Style », « Epic Boon »).</summary>
+internal sealed class FeatFields : DocumentFields
+{
+    public required string Name { get; init; }
+
+    public required string Type { get; init; }
+
+    /// <summary>« Level 4+, Strength or Dexterity 13+ », ou vide.</summary>
+    public required string Prerequisite { get; init; }
+}
+
+/// <summary>FeatBenefit.json : un bénéfice d'un don. Name est vide quand le don n'a qu'un bénéfice.</summary>
+internal sealed class FeatBenefitFields : ChildFields
+{
+    public required string Name { get; init; }
+
+    public required string Desc { get; init; }
+}
