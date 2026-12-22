@@ -1,0 +1,38 @@
+namespace DragonsKeep.Rules.Definitions;
+
+/// <summary>Don (table rules.feats).</summary>
+public sealed record FeatDefinition : RulesDefinition
+{
+    /// <summary>Copiée dans la colonne category : l'assistant filtre dessus.</summary>
+    public required FeatCategory Category { get; init; }
+
+    public FeatPrerequisite? Prerequisite { get; init; }
+
+    /// <summary>Pris plusieurs fois (Initié à la magie : une liste de sorts différente à chaque fois).</summary>
+    public bool Repeatable { get; init; }
+
+    /// <summary>Choix du don : augmentation de caractéristiques, liste et sorts d'Initié à la magie…</summary>
+    public IReadOnlyList<ChoiceDefinition> Choices { get; init; } = [];
+
+    /// <summary>Bénéfices du don, avec leurs effets quand le moteur sait les appliquer.</summary>
+    public IReadOnlyList<FeatureDefinition> Benefits { get; init; } = [];
+}
+
+/// <summary>Prérequis d'un don : un niveau minimal, et une caractéristique au moins égale à AbilityMinimum parmi Abilities.</summary>
+public sealed record FeatPrerequisite
+{
+    public int? MinimumLevel { get; init; }
+
+    /// <summary>Il suffit d'une caractéristique de la liste (Lutteur : Force ou Dextérité à 13).</summary>
+    public IReadOnlyList<Ability> Abilities { get; init; } = [];
+
+    public int? AbilityMinimum { get; init; }
+}
+
+public enum FeatCategory
+{
+    Origin,
+    General,
+    FightingStyle,
+    EpicBoon,
+}
