@@ -621,6 +621,7 @@
       "dragonskeep.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "DragonsKeep.Rules": "[1.0.0, )",
           "EFCore.NamingConventions": "[10.0.1, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"

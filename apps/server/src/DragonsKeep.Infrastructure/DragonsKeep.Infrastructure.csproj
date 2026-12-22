@@ -12,4 +12,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Définitions et options JSON du contenu de règles, pour les colonnes jsonb de rules.* -->
+    <ProjectReference Include="..\DragonsKeep.Rules\DragonsKeep.Rules.csproj" />
+  </ItemGroup>
+
 </Project>

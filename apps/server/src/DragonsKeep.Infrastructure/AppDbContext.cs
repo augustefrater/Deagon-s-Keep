@@ -1,5 +1,6 @@
 using DragonsKeep.Infrastructure.Campaigns;
 using DragonsKeep.Infrastructure.Identity;
+using DragonsKeep.Infrastructure.Rules;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,26 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<CampaignMember> CampaignMembers => Set<CampaignMember>();
 
     public DbSet<CampaignInvite> CampaignInvites => Set<CampaignInvite>();
+
+    public DbSet<RulesetVersion> RulesetVersions => Set<RulesetVersion>();
+
+    public DbSet<SpeciesEntry> Species => Set<SpeciesEntry>();
+
+    public DbSet<ClassEntry> Classes => Set<ClassEntry>();
+
+    public DbSet<BackgroundEntry> Backgrounds => Set<BackgroundEntry>();
+
+    public DbSet<SkillEntry> Skills => Set<SkillEntry>();
+
+    public DbSet<LanguageEntry> Languages => Set<LanguageEntry>();
+
+    public DbSet<ConditionEntry> Conditions => Set<ConditionEntry>();
+
+    public DbSet<SpellEntry> Spells => Set<SpellEntry>();
+
+    public DbSet<ItemEntry> Items => Set<ItemEntry>();
+
+    public DbSet<FeatEntry> Feats => Set<FeatEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
