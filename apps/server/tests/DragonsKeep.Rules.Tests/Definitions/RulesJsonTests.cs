@@ -80,6 +80,15 @@ public sealed class RulesJsonTests
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<SpeciesDefinition>(json, RulesJson.Options));
     }
 
+    [Fact]
+    public void Complements_WithDuplicateSlug_AreRejected()
+    {
+        // Deux compléments pour le même slug : sans AllowDuplicateProperties = false, le second écraserait le premier.
+        const string json = """{"stealth":{"name":"Stealth"},"stealth":{"name":"Stealth (bis)"}}""";
+
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json, RulesJson.Options));
+    }
+
     [Theory]
     [InlineData("""{"slug":"dwarf","name":"Dwarf","sizes":["medium"]}""")]
     [InlineData("""{"slug":"dwarf","name":null,"sizes":["medium"],"speed":30}""")]

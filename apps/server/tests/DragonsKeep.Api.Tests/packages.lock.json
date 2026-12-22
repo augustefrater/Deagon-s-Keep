@@ -630,6 +630,12 @@
       "dragonskeep.rules": {
         "type": "Project"
       },
+      "dragonskeep.srdimport": {
+        "type": "Project",
+        "dependencies": {
+          "DragonsKeep.Infrastructure": "[1.0.0, )"
+        }
+      },
       "dragonskeep.vision": {
         "type": "Project"
       },

@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DragonsKeep.Api\DragonsKeep.Api.csproj" />
+    <!-- SrdImporter est appelé directement sur le conteneur de test -->
+    <ProjectReference Include="..\..\src\DragonsKeep.SrdImport\DragonsKeep.SrdImport.csproj" />
   </ItemGroup>
 
 </Project>

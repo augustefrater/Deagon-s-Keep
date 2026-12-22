@@ -52,6 +52,14 @@ public sealed record WeaponProperties
     /// <summary>Propriétés : « finesse », « light », « versatile »…</summary>
     public IReadOnlyList<string> Properties { get; init; } = [];
 
+    /// <summary>Portée normale et longue en pieds, pour une arme à distance ou de lancer (« 150/600 »).</summary>
+    public int? NormalRange { get; init; }
+
+    public int? LongRange { get; init; }
+
+    /// <summary>Dégâts à deux mains d'une arme polyvalente (« 1d10 »).</summary>
+    public string? VersatileDamage { get; init; }
+
     /// <summary>Propriété de maîtrise d'arme (5.2) : « topple », « vex »…</summary>
     public string? Mastery { get; init; }
 }

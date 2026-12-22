@@ -19,6 +19,8 @@ public static class RulesJson
             // écrit à la main), fait échouer la lecture au lieu de passer inaperçu.
             RespectNullableAnnotations = true,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            // Une clé en double (deux compléments pour le même slug) est une erreur, pas « le dernier gagne ».
+            AllowDuplicateProperties = false,
             // PostgreSQL ne conserve pas l'ordre des clés d'un jsonb : relu depuis la base, le discriminant
             // « type » d'un effet n'est plus forcément la première propriété, ce que System.Text.Json
             // exige par défaut.
