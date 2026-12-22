@@ -5,7 +5,7 @@ using DragonsKeep.SrdImport.Source;
 
 namespace DragonsKeep.SrdImport.Content;
 
-/// <summary>États et compétences : de courtes descriptions, plus un complément pour les compétences.</summary>
+/// <summary>États, compétences et langues : de courtes listes de référence.</summary>
 internal static class ReferenceImport
 {
     public static List<ConditionEntry> ReadConditions(SnapshotReader snapshot, Guid rulesetVersionId) =>
@@ -50,6 +50,26 @@ internal static class ReferenceImport
                 },
             };
         })];
+    }
+
+    /// <summary>
+    /// Les langues ne sont qu'un tableau dans le texte du SRD (« Standard Languages », « Rare Languages ») :
+    /// elles viennent entièrement de data/effects/languages.json.
+    /// </summary>
+    public static List<LanguageEntry> ReadLanguages(string effectsDirectory, Guid rulesetVersionId) =>
+        [.. Complements.Read<LanguageComplement>(effectsDirectory, "languages.json").Select(language => new LanguageEntry
+        {
+            RulesetVersionId = rulesetVersionId,
+            Slug = language.Key,
+            Name = language.Value.Name,
+            Data = new LanguageDefinition { Slug = language.Key, Name = language.Value.Name, Standard = language.Value.Standard },
+        })];
+
+    private sealed record LanguageComplement
+    {
+        public required string Name { get; init; }
+
+        public required bool Standard { get; init; }
     }
 
     private sealed record SkillComplement

@@ -57,12 +57,23 @@ public sealed class SrdImporter(AppDbContext db, TimeProvider timeProvider)
         var items = ItemImport.Read(snapshot, version.Id);
         var conditions = ReferenceImport.ReadConditions(snapshot, version.Id);
         var skills = ReferenceImport.ReadSkills(snapshot, source.EffectsDirectory, version.Id);
+        var languages = ReferenceImport.ReadLanguages(source.EffectsDirectory, version.Id);
+        var species = SpeciesImport.Read(snapshot, source.EffectsDirectory, version.Id);
+        var backgrounds = BackgroundImport.Read(snapshot, source.EffectsDirectory, version.Id);
+
+        // Les compléments ne citent que des slugs qui existent dans cette version.
+        var references = new ReferenceCheck(skills, languages, spells, items);
+        species.ForEach(s => references.Check(s.Data));
+        backgrounds.ForEach(b => references.Check(b.Data));
 
         db.RulesetVersions.Add(version);
         db.Spells.AddRange(spells);
         db.Items.AddRange(items);
         db.Conditions.AddRange(conditions);
         db.Skills.AddRange(skills);
+        db.Languages.AddRange(languages);
+        db.Species.AddRange(species);
+        db.Backgrounds.AddRange(backgrounds);
 
         // Un seul SaveChanges : EF l'exécute dans une transaction, une erreur de la base n'en laisse aucune ligne.
         await db.SaveChangesAsync(cancellationToken);

@@ -15,13 +15,7 @@ internal static class Complements
     /// </summary>
     public static Dictionary<string, T> Read<T>(string effectsDirectory, string fileName, IEnumerable<string> sourceSlugs)
     {
-        Dictionary<string, T> complements;
-        using (var stream = File.OpenRead(Path.Combine(effectsDirectory, fileName)))
-        {
-            complements = JsonSerializer.Deserialize<Dictionary<string, T>>(stream, RulesJson.Options)
-                ?? throw new InvalidDataException($"{fileName} est vide.");
-        }
-
+        var complements = Read<T>(effectsDirectory, fileName);
         var expected = sourceSlugs.ToHashSet(StringComparer.Ordinal);
         var missing = expected.Where(slug => !complements.ContainsKey(slug)).Order(StringComparer.Ordinal).ToList();
         var unknown = complements.Keys.Where(slug => !expected.Contains(slug)).Order(StringComparer.Ordinal).ToList();
@@ -37,5 +31,16 @@ internal static class Complements
         }
 
         return complements;
+    }
+
+    /// <summary>
+    /// Lit un fichier de données sans équivalent dans la source (langues : un simple tableau dans le texte du SRD).
+    /// Seules les options strictes protègent contre une faute de frappe.
+    /// </summary>
+    public static Dictionary<string, T> Read<T>(string effectsDirectory, string fileName)
+    {
+        using var stream = File.OpenRead(Path.Combine(effectsDirectory, fileName));
+        return JsonSerializer.Deserialize<Dictionary<string, T>>(stream, RulesJson.Options)
+            ?? throw new InvalidDataException($"{fileName} est vide.");
     }
 }

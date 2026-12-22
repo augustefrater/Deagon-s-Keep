@@ -1,0 +1,492 @@
+{
+  "dragonborn": {
+    "choices": [
+      {
+        "key": "lineage",
+        "kind": "lineage",
+        "count": 1
+      }
+    ],
+    "lineages": [
+      {
+        "slug": "black",
+        "name": "Black",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Acid"
+          }
+        ]
+      },
+      {
+        "slug": "blue",
+        "name": "Blue",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Lightning"
+          }
+        ]
+      },
+      {
+        "slug": "brass",
+        "name": "Brass",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Fire"
+          }
+        ]
+      },
+      {
+        "slug": "bronze",
+        "name": "Bronze",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Lightning"
+          }
+        ]
+      },
+      {
+        "slug": "copper",
+        "name": "Copper",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Acid"
+          }
+        ]
+      },
+      {
+        "slug": "gold",
+        "name": "Gold",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Fire"
+          }
+        ]
+      },
+      {
+        "slug": "green",
+        "name": "Green",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Poison"
+          }
+        ]
+      },
+      {
+        "slug": "red",
+        "name": "Red",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Fire"
+          }
+        ]
+      },
+      {
+        "slug": "silver",
+        "name": "Silver",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Cold"
+          }
+        ]
+      },
+      {
+        "slug": "white",
+        "name": "White",
+        "traits": [
+          {
+            "slug": "damage-type",
+            "name": "Damage Type",
+            "description": "Cold"
+          }
+        ]
+      }
+    ]
+  },
+  "dwarf": {
+    "traits": {
+      "dwarven-toughness": {
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "hitPointsPerLevel",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  "elf": {
+    "choices": [
+      {
+        "key": "lineage",
+        "kind": "lineage",
+        "count": 1
+      },
+      {
+        "key": "lineageSpellcastingAbility",
+        "kind": "spellcastingAbility",
+        "count": 1,
+        "options": ["int", "wis", "cha"]
+      },
+      {
+        "key": "skills",
+        "kind": "skill",
+        "count": 1,
+        "options": ["insight", "perception", "survival"]
+      }
+    ],
+    "lineages": [
+      {
+        "slug": "drow",
+        "name": "Drow",
+        "traits": [
+          {
+            "slug": "drow",
+            "name": "Drow",
+            "description": "The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "dancing-lights"
+          },
+          {
+            "level": 3,
+            "spell": "faerie-fire"
+          },
+          {
+            "level": 5,
+            "spell": "darkness"
+          }
+        ]
+      },
+      {
+        "slug": "high-elf",
+        "name": "High Elf",
+        "traits": [
+          {
+            "slug": "high-elf",
+            "name": "High Elf",
+            "description": "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "prestidigitation"
+          },
+          {
+            "level": 3,
+            "spell": "detect-magic"
+          },
+          {
+            "level": 5,
+            "spell": "misty-step"
+          }
+        ]
+      },
+      {
+        "slug": "wood-elf",
+        "name": "Wood Elf",
+        "traits": [
+          {
+            "slug": "wood-elf",
+            "name": "Wood Elf",
+            "description": "Your Speed increases to 35 feet. You also know the Druidcraft cantrip.",
+            "effects": [
+              {
+                "type": "modifier",
+                "target": "speed",
+                "value": 5
+              }
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "druidcraft"
+          },
+          {
+            "level": 3,
+            "spell": "longstrider"
+          },
+          {
+            "level": 5,
+            "spell": "pass-without-trace"
+          }
+        ]
+      }
+    ]
+  },
+  "gnome": {
+    "choices": [
+      {
+        "key": "lineage",
+        "kind": "lineage",
+        "count": 1
+      },
+      {
+        "key": "lineageSpellcastingAbility",
+        "kind": "spellcastingAbility",
+        "count": 1,
+        "options": ["int", "wis", "cha"]
+      }
+    ],
+    "lineages": [
+      {
+        "slug": "forest-gnome",
+        "name": "Forest Gnome",
+        "traits": [
+          {
+            "slug": "forest-gnome",
+            "name": "Forest Gnome",
+            "description": "You know the *Minor Illusion* cantrip. You also always have the *Speak with Animals* spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "minor-illusion"
+          },
+          {
+            "level": 1,
+            "spell": "speak-with-animals"
+          }
+        ]
+      },
+      {
+        "slug": "rock-gnome",
+        "name": "Rock Gnome",
+        "traits": [
+          {
+            "slug": "rock-gnome",
+            "name": "Rock Gnome",
+            "description": "You know the *Mending* and *Prestidigitation* cantrips. In addition, you can spend 10 minutes casting *Prestidigitation* to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from *Prestidigitation*; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "mending"
+          },
+          {
+            "level": 1,
+            "spell": "prestidigitation"
+          }
+        ]
+      }
+    ]
+  },
+  "goliath": {
+    "choices": [
+      {
+        "key": "lineage",
+        "kind": "lineage",
+        "count": 1
+      }
+    ],
+    "lineages": [
+      {
+        "slug": "cloud-giant",
+        "name": "Cloud's Jaunt (Cloud Giant)",
+        "traits": [
+          {
+            "slug": "cloud-giant",
+            "name": "Cloud's Jaunt (Cloud Giant)",
+            "description": "As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see."
+          }
+        ]
+      },
+      {
+        "slug": "fire-giant",
+        "name": "Fire's Burn (Fire Giant)",
+        "traits": [
+          {
+            "slug": "fire-giant",
+            "name": "Fire's Burn (Fire Giant)",
+            "description": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target."
+          }
+        ]
+      },
+      {
+        "slug": "frost-giant",
+        "name": "Frost's Chill (Frost Giant)",
+        "traits": [
+          {
+            "slug": "frost-giant",
+            "name": "Frost's Chill (Frost Giant)",
+            "description": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn."
+          }
+        ]
+      },
+      {
+        "slug": "hill-giant",
+        "name": "Hill's Tumble (Hill Giant)",
+        "traits": [
+          {
+            "slug": "hill-giant",
+            "name": "Hill's Tumble (Hill Giant)",
+            "description": "When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition."
+          }
+        ]
+      },
+      {
+        "slug": "stone-giant",
+        "name": "Stone's Endurance (Stone Giant)",
+        "traits": [
+          {
+            "slug": "stone-giant",
+            "name": "Stone's Endurance (Stone Giant)",
+            "description": "When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total."
+          }
+        ]
+      },
+      {
+        "slug": "storm-giant",
+        "name": "Storm's Thunder (Storm Giant)",
+        "traits": [
+          {
+            "slug": "storm-giant",
+            "name": "Storm's Thunder (Storm Giant)",
+            "description": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
+          }
+        ]
+      }
+    ]
+  },
+  "halfling": {},
+  "human": {
+    "choices": [
+      {
+        "key": "skills",
+        "kind": "skill",
+        "count": 1
+      },
+      {
+        "key": "originFeat",
+        "kind": "feat",
+        "count": 1,
+        "options": ["alert", "magic-initiate", "savage-attacker", "skilled"]
+      }
+    ]
+  },
+  "orc": {},
+  "tiefling": {
+    "choices": [
+      {
+        "key": "lineage",
+        "kind": "lineage",
+        "count": 1
+      },
+      {
+        "key": "lineageSpellcastingAbility",
+        "kind": "spellcastingAbility",
+        "count": 1,
+        "options": ["int", "wis", "cha"]
+      }
+    ],
+    "lineages": [
+      {
+        "slug": "abyssal",
+        "name": "Abyssal",
+        "traits": [
+          {
+            "slug": "abyssal",
+            "name": "Abyssal",
+            "description": "You have Resistance to Poison damage. You also know the Poison Spray cantrip."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "poison-spray"
+          },
+          {
+            "level": 3,
+            "spell": "ray-of-sickness"
+          },
+          {
+            "level": 5,
+            "spell": "hold-person"
+          }
+        ]
+      },
+      {
+        "slug": "chthonic",
+        "name": "Chthonic",
+        "traits": [
+          {
+            "slug": "chthonic",
+            "name": "Chthonic",
+            "description": "You have Resistance to Necrotic damage. You also know the Chill Touch cantrip."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "chill-touch"
+          },
+          {
+            "level": 3,
+            "spell": "false-life"
+          },
+          {
+            "level": 5,
+            "spell": "ray-of-enfeeblement"
+          }
+        ]
+      },
+      {
+        "slug": "infernal",
+        "name": "Infernal",
+        "traits": [
+          {
+            "slug": "infernal",
+            "name": "Infernal",
+            "description": "You have Resistance to Fire damage. You also know the Fire Bolt cantrip."
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "fire-bolt"
+          },
+          {
+            "level": 3,
+            "spell": "hellish-rebuke"
+          },
+          {
+            "level": 5,
+            "spell": "darkness"
+          }
+        ]
+      }
+    ],
+    "spells": [
+      {
+        "level": 1,
+        "spell": "thaumaturgy"
+      }
+    ]
+  }
+}

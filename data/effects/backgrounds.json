@@ -1,0 +1,123 @@
+{
+  "acolyte": {
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "slug": "insight"
+      },
+      {
+        "kind": "skill",
+        "slug": "religion"
+      },
+      {
+        "kind": "tool",
+        "slug": "calligraphers-supplies"
+      }
+    ],
+    "originFeat": {
+      "feat": "magic-initiate",
+      "fixedChoices": {
+        "spellList": ["cleric"]
+      }
+    },
+    "choices": [
+      {
+        "key": "abilityBonuses",
+        "kind": "abilityScoreIncrease",
+        "count": 3,
+        "options": ["int", "wis", "cha"]
+      }
+    ]
+  },
+  "criminal": {
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "slug": "sleight-of-hand"
+      },
+      {
+        "kind": "skill",
+        "slug": "stealth"
+      },
+      {
+        "kind": "tool",
+        "slug": "thieves-tools"
+      }
+    ],
+    "originFeat": {
+      "feat": "alert"
+    },
+    "choices": [
+      {
+        "key": "abilityBonuses",
+        "kind": "abilityScoreIncrease",
+        "count": 3,
+        "options": ["dex", "con", "int"]
+      }
+    ]
+  },
+  "sage": {
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "slug": "arcana"
+      },
+      {
+        "kind": "skill",
+        "slug": "history"
+      },
+      {
+        "kind": "tool",
+        "slug": "calligraphers-supplies"
+      }
+    ],
+    "originFeat": {
+      "feat": "magic-initiate",
+      "fixedChoices": {
+        "spellList": ["wizard"]
+      }
+    },
+    "choices": [
+      {
+        "key": "abilityBonuses",
+        "kind": "abilityScoreIncrease",
+        "count": 3,
+        "options": ["con", "int", "wis"]
+      }
+    ]
+  },
+  "soldier": {
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "slug": "athletics"
+      },
+      {
+        "kind": "skill",
+        "slug": "intimidation"
+      }
+    ],
+    "originFeat": {
+      "feat": "savage-attacker"
+    },
+    "choices": [
+      {
+        "key": "abilityBonuses",
+        "kind": "abilityScoreIncrease",
+        "count": 3,
+        "options": ["str", "dex", "con"]
+      },
+      {
+        "key": "tools",
+        "kind": "tool",
+        "count": 1,
+        "options": [
+          "gaming-set-dice",
+          "gaming-set-dragonchess",
+          "gaming-set-playing-cards",
+          "gaming-set-three-dragon-ante"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "common": {
+    "name": "Common",
+    "standard": true
+  },
+  "common-sign-language": {
+    "name": "Common Sign Language",
+    "standard": true
+  },
+  "draconic": {
+    "name": "Draconic",
+    "standard": true
+  },
+  "dwarvish": {
+    "name": "Dwarvish",
+    "standard": true
+  },
+  "elvish": {
+    "name": "Elvish",
+    "standard": true
+  },
+  "giant": {
+    "name": "Giant",
+    "standard": true
+  },
+  "gnomish": {
+    "name": "Gnomish",
+    "standard": true
+  },
+  "goblin": {
+    "name": "Goblin",
+    "standard": true
+  },
+  "halfling": {
+    "name": "Halfling",
+    "standard": true
+  },
+  "orc": {
+    "name": "Orc",
+    "standard": true
+  },
+  "abyssal": {
+    "name": "Abyssal",
+    "standard": false
+  },
+  "celestial": {
+    "name": "Celestial",
+    "standard": false
+  },
+  "deep-speech": {
+    "name": "Deep Speech",
+    "standard": false
+  },
+  "druidic": {
+    "name": "Druidic",
+    "standard": false
+  },
+  "infernal": {
+    "name": "Infernal",
+    "standard": false
+  },
+  "primordial": {
+    "name": "Primordial",
+    "standard": false
+  },
+  "sylvan": {
+    "name": "Sylvan",
+    "standard": false
+  },
+  "thieves-cant": {
+    "name": "Thieves' Cant",
+    "standard": false
+  },
+  "undercommon": {
+    "name": "Undercommon",
+    "standard": false
+  }
+}

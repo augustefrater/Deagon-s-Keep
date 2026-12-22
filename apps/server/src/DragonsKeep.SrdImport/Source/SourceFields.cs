@@ -4,13 +4,22 @@ namespace DragonsKeep.SrdImport.Source;
 
 // Champs des fixtures Open5e lus par l'importeur, un type par modèle. Noms en PascalCase, lus en snake_case.
 
-internal abstract class SourceFields
+internal abstract class SourceFields;
+
+/// <summary>Enregistrement de premier niveau : il porte son document (« srd-2024 »).</summary>
+internal abstract class DocumentFields : SourceFields
 {
     public required string Document { get; init; }
 }
 
+/// <summary>Enregistrement enfant (trait d'espèce, bénéfice d'historique) : il porte la clé de son parent.</summary>
+internal abstract class ChildFields : SourceFields
+{
+    public required string Parent { get; init; }
+}
+
 /// <summary>Spell.json.</summary>
-internal sealed class SpellFields : SourceFields
+internal sealed class SpellFields : DocumentFields
 {
     public required string Name { get; init; }
 
@@ -49,7 +58,7 @@ internal sealed class SpellFields : SourceFields
 }
 
 /// <summary>Item.json (objets non magiques). Armor et Weapon renvoient vers Armor.json et Weapon.json.</summary>
-internal sealed class ItemFields : SourceFields
+internal sealed class ItemFields : DocumentFields
 {
     public required string Name { get; init; }
 
@@ -70,7 +79,7 @@ internal sealed class ItemFields : SourceFields
 }
 
 /// <summary>Armor.json. Le bouclier en fait partie (CA de base 2).</summary>
-internal sealed class ArmorFields : SourceFields
+internal sealed class ArmorFields : DocumentFields
 {
     public required int AcBase { get; init; }
 
@@ -84,7 +93,7 @@ internal sealed class ArmorFields : SourceFields
 }
 
 /// <summary>Weapon.json. Range et LongRange valent 0 pour une arme de corps à corps sans lancer.</summary>
-internal sealed class WeaponFields : SourceFields
+internal sealed class WeaponFields : DocumentFields
 {
     public required string DamageDice { get; init; }
 
@@ -98,13 +107,13 @@ internal sealed class WeaponFields : SourceFields
 }
 
 /// <summary>WeaponProperty.json. Type vaut « Mastery » pour une maîtrise d'arme (5.2), null sinon.</summary>
-internal sealed class WeaponPropertyFields : SourceFields
+internal sealed class WeaponPropertyFields : DocumentFields
 {
     public string? Type { get; init; }
 }
 
 /// <summary>WeaponPropertyAssignment.json : une propriété d'une arme, avec un détail (« 1d10 » pour Versatile).</summary>
-internal sealed class WeaponPropertyAssignmentFields : SourceFields
+internal sealed class WeaponPropertyAssignmentFields : DocumentFields
 {
     public required string Weapon { get; init; }
 
@@ -114,7 +123,33 @@ internal sealed class WeaponPropertyAssignmentFields : SourceFields
 }
 
 /// <summary>ConditionDescription.json et SkillDescription.json : un slug décrit et son texte.</summary>
-internal sealed class DescriptionFields : SourceFields
+internal sealed class DescriptionFields : DocumentFields
 {
+    public required string Desc { get; init; }
+}
+
+/// <summary>Species.json et Background.json : seul le nom est utilisé (desc est vide dans la source).</summary>
+internal sealed class NamedFields : DocumentFields
+{
+    public required string Name { get; init; }
+}
+
+/// <summary>SpeciesTrait.json. Type vaut « SIZE » ou « SPEED » pour la taille et la vitesse, null pour un trait.</summary>
+internal sealed class SpeciesTraitFields : ChildFields
+{
+    public required string Name { get; init; }
+
+    public required string Desc { get; init; }
+
+    public string? Type { get; init; }
+
+    public required int Order { get; init; }
+}
+
+/// <summary>BackgroundBenefit.json : une ligne de l'historique (« Ability Scores », « Feat »…), en texte.</summary>
+internal sealed class BackgroundBenefitFields : ChildFields
+{
+    public required string Name { get; init; }
+
     public required string Desc { get; init; }
 }

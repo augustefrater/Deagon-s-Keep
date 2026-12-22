@@ -72,6 +72,51 @@ public sealed class SrdImporterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Import_ReadsSpeciesBackgroundsAndLanguages()
+    {
+        var result = await ImportAsync(SrdFiles.Repository);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var version = result.RulesetVersionId;
+        Assert.Equal(9, await db.Species.CountAsync(s => s.RulesetVersionId == version));
+        Assert.Equal(4, await db.Backgrounds.CountAsync(b => b.RulesetVersionId == version));
+        // 10 langues standard (Commun compris) et 9 rares, tables du SRD 5.2.1.
+        var languages = await db.Languages.Where(l => l.RulesetVersionId == version).ToListAsync();
+        Assert.Equal((10, 9), (languages.Count(l => l.Data.Standard), languages.Count(l => !l.Data.Standard)));
+
+        var species = await db.Species.Where(s => s.RulesetVersionId == version).ToDictionaryAsync(s => s.Slug, s => s.Data);
+
+        // Taille et vitesse lues dans la source ; la taille au choix devient le choix « size ».
+        Assert.Equal([CreatureSize.Medium], species["goliath"].Sizes);
+        Assert.Equal(35, species["goliath"].Speed);
+        Assert.Equal([CreatureSize.Medium, CreatureSize.Small], species["human"].Sizes);
+        Assert.Equal(["medium", "small"], species["human"].Choices.Single(c => c.Key == "size").Options);
+        Assert.DoesNotContain(species["dwarf"].Choices, c => c.Key == "size");
+
+        // Texte des traits depuis la source, effets depuis le complément ; taille et vitesse ne sont pas des traits.
+        var toughness = species["dwarf"].Traits.Single(t => t.Slug == "dwarven-toughness");
+        Assert.StartsWith("Your Hit Point maximum increases by 1", toughness.Description, StringComparison.Ordinal);
+        Assert.Equal([new ModifierEffect { Target = ModifierTarget.HitPointsPerLevel, Value = 1 }], toughness.Effects);
+        Assert.DoesNotContain(species["dwarf"].Traits, t => t.Slug is "size" or "speed");
+
+        var highElf = species["elf"].Lineages.Single(l => l.Slug == "high-elf");
+        Assert.Equal(["prestidigitation", "detect-magic", "misty-step"], highElf.Spells.Select(s => s.Spell));
+        Assert.Equal(["int", "wis", "cha"], species["elf"].Choices.Single(c => c.Key == "lineageSpellcastingAbility").Options);
+        Assert.Equal(10, species["dragonborn"].Lineages.Count);
+        Assert.Equal("thaumaturgy", species["tiefling"].Spells.Single().Spell);
+
+        var acolyte = (await db.Backgrounds.SingleAsync(b => b.RulesetVersionId == version && b.Slug == "acolyte")).Data;
+        Assert.Contains("- **Skill Proficiencies:** Insight and Religion", acolyte.Description, StringComparison.Ordinal);
+        Assert.Equal(["insight", "religion", "calligraphers-supplies"], acolyte.Proficiencies.Select(p => p.Slug));
+        Assert.Equal("magic-initiate", acolyte.OriginFeat.Feat);
+        Assert.Equal(["cleric"], acolyte.OriginFeat.FixedChoices["spellList"]);
+        var bonuses = acolyte.Choices.Single(c => c.Key == "abilityBonuses");
+        Assert.Equal((ChoiceKind.AbilityScoreIncrease, 3), (bonuses.Kind, bonuses.Count));
+        Assert.Equal(["int", "wis", "cha"], bonuses.Options);
+    }
+
+    [Fact]
     public async Task Import_SameContentTwice_KeepsOneVersion()
     {
         var first = await ImportAsync(SrdFiles.Repository);
@@ -140,6 +185,49 @@ public sealed class SrdImporterTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Import_WithMissingSpeciesComplement_Fails()
+    {
+        using var copy = new SrdCopy();
+        await EditEffectsAsync(copy, "species.json", species => species.AsObject().Remove("tiefling"));
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains("species.json : aucun complément pour tiefling", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Import_WithEffectOnUnknownTrait_Fails()
+    {
+        using var copy = new SrdCopy();
+        await EditEffectsAsync(copy, "species.json", species =>
+            species["dwarf"]!["traits"]!["dwarven-toughnes"] = species["dwarf"]!["traits"]!["dwarven-toughness"]!.DeepClone());
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains("dwarven-toughnes", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("backgrounds.json", "acolyte", "religon")]
+    [InlineData("species.json", "tiefling", "thaumaturgie")]
+    public async Task Import_WithUnknownReference_Fails(string file, string slug, string typo)
+    {
+        using var copy = new SrdCopy();
+        await EditEffectsAsync(copy, file, complements =>
+        {
+            if (file == "backgrounds.json")
+            {
+                complements[slug]!["proficiencies"]![1]!["slug"] = typo;
+            }
+            else
+            {
+                complements[slug]!["spells"]![0]!["spell"] = typo;
+            }
+        });
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains($"« {typo} »", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Import_WithContentFromAnotherDocument_Fails()
     {
         using var copy = new SrdCopy();
@@ -149,6 +237,13 @@ public sealed class SrdImporterTests(ApiFactory factory)
 
         var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
         Assert.Contains("third-party", exception.Message, StringComparison.Ordinal);
+    }
+
+    private static async Task EditEffectsAsync(SrdCopy copy, string file, Action<JsonNode> edit)
+    {
+        var json = JsonNode.Parse(await File.ReadAllTextAsync(copy.EffectsFile(file)))!;
+        edit(json);
+        await File.WriteAllTextAsync(copy.EffectsFile(file), json.ToJsonString());
     }
 
     private async Task<SrdImportResult> ImportAsync(SrdImportSource source)
