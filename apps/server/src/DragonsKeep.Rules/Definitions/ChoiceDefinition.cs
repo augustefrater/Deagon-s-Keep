@@ -29,6 +29,12 @@ public sealed record ChoiceDefinition
 
     /// <summary>Score maximal après une augmentation de caractéristique : 20, ou 30 pour un don épique.</summary>
     public int? ScoreMaximum { get; init; }
+
+    /// <summary>
+    /// Pour <see cref="ChoiceKind.Option"/> : les options elles-mêmes, chacune avec ses effets et ses sorts
+    /// (Ordre divin du clerc : Protecteur ou Thaumaturge). Les slugs de ces capacités sont les options permises.
+    /// </summary>
+    public IReadOnlyList<FeatureDefinition> Features { get; init; } = [];
 }
 
 public enum ChoiceKind
@@ -47,4 +53,5 @@ public enum ChoiceKind
     Size,
     WeaponMastery,
     AbilityScoreIncrease,
+    Option,
 }

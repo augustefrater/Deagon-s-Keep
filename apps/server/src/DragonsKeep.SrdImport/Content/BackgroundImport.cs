@@ -13,7 +13,7 @@ internal static class BackgroundImport
     public static List<BackgroundEntry> Read(SnapshotReader snapshot, string effectsDirectory, Guid rulesetVersionId)
     {
         var backgrounds = snapshot.Read<NamedFields>("Background.json");
-        var benefits = snapshot.ReadChildren<BackgroundBenefitFields>("BackgroundBenefit.json", backgrounds);
+        var benefits = snapshot.ReadChildren<BackgroundBenefitFields>("BackgroundBenefit.json", backgrounds.Select(b => b.Pk));
         var complements = Complements.Read<BackgroundComplement>(
             effectsDirectory, "backgrounds.json", backgrounds.Select(r => SnapshotReader.Slug(r.Pk)));
 

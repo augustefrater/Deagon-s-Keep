@@ -161,21 +161,21 @@
           {
             "slug": "drow",
             "name": "Drow",
-            "description": "The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "dancing-lights"
-          },
-          {
-            "level": 3,
-            "spell": "faerie-fire"
-          },
-          {
-            "level": 5,
-            "spell": "darkness"
+            "description": "The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "dancing-lights"
+              },
+              {
+                "level": 3,
+                "spell": "faerie-fire"
+              },
+              {
+                "level": 5,
+                "spell": "darkness"
+              }
+            ]
           }
         ]
       },
@@ -186,21 +186,21 @@
           {
             "slug": "high-elf",
             "name": "High Elf",
-            "description": "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "prestidigitation"
-          },
-          {
-            "level": 3,
-            "spell": "detect-magic"
-          },
-          {
-            "level": 5,
-            "spell": "misty-step"
+            "description": "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "prestidigitation"
+              },
+              {
+                "level": 3,
+                "spell": "detect-magic"
+              },
+              {
+                "level": 5,
+                "spell": "misty-step"
+              }
+            ]
           }
         ]
       },
@@ -218,21 +218,21 @@
                 "target": "speed",
                 "value": 5
               }
+            ],
+            "spells": [
+              {
+                "level": 1,
+                "spell": "druidcraft"
+              },
+              {
+                "level": 3,
+                "spell": "longstrider"
+              },
+              {
+                "level": 5,
+                "spell": "pass-without-trace"
+              }
             ]
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "druidcraft"
-          },
-          {
-            "level": 3,
-            "spell": "longstrider"
-          },
-          {
-            "level": 5,
-            "spell": "pass-without-trace"
           }
         ]
       }
@@ -260,17 +260,17 @@
           {
             "slug": "forest-gnome",
             "name": "Forest Gnome",
-            "description": "You know the *Minor Illusion* cantrip. You also always have the *Speak with Animals* spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "minor-illusion"
-          },
-          {
-            "level": 1,
-            "spell": "speak-with-animals"
+            "description": "You know the *Minor Illusion* cantrip. You also always have the *Speak with Animals* spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "minor-illusion"
+              },
+              {
+                "level": 1,
+                "spell": "speak-with-animals"
+              }
+            ]
           }
         ]
       },
@@ -281,17 +281,17 @@
           {
             "slug": "rock-gnome",
             "name": "Rock Gnome",
-            "description": "You know the *Mending* and *Prestidigitation* cantrips. In addition, you can spend 10 minutes casting *Prestidigitation* to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from *Prestidigitation*; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "mending"
-          },
-          {
-            "level": 1,
-            "spell": "prestidigitation"
+            "description": "You know the *Mending* and *Prestidigitation* cantrips. In addition, you can spend 10 minutes casting *Prestidigitation* to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from *Prestidigitation*; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "mending"
+              },
+              {
+                "level": 1,
+                "spell": "prestidigitation"
+              }
+            ]
           }
         ]
       }
@@ -392,6 +392,16 @@
   },
   "orc": {},
   "tiefling": {
+    "traits": {
+      "otherworldly-presence": {
+        "spells": [
+          {
+            "level": 1,
+            "spell": "thaumaturgy"
+          }
+        ]
+      }
+    },
     "choices": [
       {
         "key": "lineage",
@@ -413,21 +423,21 @@
           {
             "slug": "abyssal",
             "name": "Abyssal",
-            "description": "You have Resistance to Poison damage. You also know the Poison Spray cantrip."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "poison-spray"
-          },
-          {
-            "level": 3,
-            "spell": "ray-of-sickness"
-          },
-          {
-            "level": 5,
-            "spell": "hold-person"
+            "description": "You have Resistance to Poison damage. You also know the Poison Spray cantrip.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "poison-spray"
+              },
+              {
+                "level": 3,
+                "spell": "ray-of-sickness"
+              },
+              {
+                "level": 5,
+                "spell": "hold-person"
+              }
+            ]
           }
         ]
       },
@@ -438,21 +448,21 @@
           {
             "slug": "chthonic",
             "name": "Chthonic",
-            "description": "You have Resistance to Necrotic damage. You also know the Chill Touch cantrip."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "chill-touch"
-          },
-          {
-            "level": 3,
-            "spell": "false-life"
-          },
-          {
-            "level": 5,
-            "spell": "ray-of-enfeeblement"
+            "description": "You have Resistance to Necrotic damage. You also know the Chill Touch cantrip.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "chill-touch"
+              },
+              {
+                "level": 3,
+                "spell": "false-life"
+              },
+              {
+                "level": 5,
+                "spell": "ray-of-enfeeblement"
+              }
+            ]
           }
         ]
       },
@@ -463,29 +473,23 @@
           {
             "slug": "infernal",
             "name": "Infernal",
-            "description": "You have Resistance to Fire damage. You also know the Fire Bolt cantrip."
-          }
-        ],
-        "spells": [
-          {
-            "level": 1,
-            "spell": "fire-bolt"
-          },
-          {
-            "level": 3,
-            "spell": "hellish-rebuke"
-          },
-          {
-            "level": 5,
-            "spell": "darkness"
+            "description": "You have Resistance to Fire damage. You also know the Fire Bolt cantrip.",
+            "spells": [
+              {
+                "level": 1,
+                "spell": "fire-bolt"
+              },
+              {
+                "level": 3,
+                "spell": "hellish-rebuke"
+              },
+              {
+                "level": 5,
+                "spell": "darkness"
+              }
+            ]
           }
         ]
-      }
-    ],
-    "spells": [
-      {
-        "level": 1,
-        "spell": "thaumaturgy"
       }
     ]
   }

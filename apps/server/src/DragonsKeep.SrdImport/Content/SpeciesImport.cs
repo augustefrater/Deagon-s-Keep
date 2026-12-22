@@ -14,7 +14,7 @@ internal static partial class SpeciesImport
     public static List<SpeciesEntry> Read(SnapshotReader snapshot, string effectsDirectory, Guid rulesetVersionId)
     {
         var species = snapshot.Read<NamedFields>("Species.json");
-        var traits = snapshot.ReadChildren<SpeciesTraitFields>("SpeciesTrait.json", species);
+        var traits = snapshot.ReadChildren<SpeciesTraitFields>("SpeciesTrait.json", species.Select(s => s.Pk));
         var complements = Complements.Read<SpeciesComplement>(
             effectsDirectory, "species.json", species.Select(r => SnapshotReader.Slug(r.Pk)));
 
@@ -37,12 +37,18 @@ internal static partial class SpeciesImport
 
         var traits = sourceTraits
             .Where(t => t.Fields.Type is null)
-            .Select(t => new FeatureDefinition
+            .Select(t =>
             {
-                Slug = SnapshotReader.ChildSlug(t.Pk, slug),
-                Name = t.Fields.Name,
-                Description = t.Fields.Desc,
-                Effects = complement.Traits.GetValueOrDefault(SnapshotReader.ChildSlug(t.Pk, slug))?.Effects ?? [],
+                var traitSlug = SnapshotReader.ChildSlug(t.Pk);
+                var traitComplement = complement.Traits.GetValueOrDefault(traitSlug);
+                return new FeatureDefinition
+                {
+                    Slug = traitSlug,
+                    Name = t.Fields.Name,
+                    Description = t.Fields.Desc,
+                    Effects = traitComplement?.Effects ?? [],
+                    Spells = traitComplement?.Spells ?? [],
+                };
             })
             .ToList();
 
@@ -73,7 +79,6 @@ internal static partial class SpeciesImport
             Traits = traits,
             Choices = choices,
             Lineages = complement.Lineages,
-            Spells = complement.Spells,
         };
     }
 
@@ -105,18 +110,11 @@ internal static partial class SpeciesImport
 
     private sealed record SpeciesComplement
     {
-        /// <summary>Effets des traits, par slug de trait. Un trait absent d'ici est seulement affiché.</summary>
-        public IReadOnlyDictionary<string, TraitComplement> Traits { get; init; } = new Dictionary<string, TraitComplement>();
+        /// <summary>Effets et sorts des traits, par slug de trait. Un trait absent d'ici est seulement affiché.</summary>
+        public IReadOnlyDictionary<string, FeatureComplement> Traits { get; init; } = new Dictionary<string, FeatureComplement>();
 
         public IReadOnlyList<ChoiceDefinition> Choices { get; init; } = [];
 
         public IReadOnlyList<LineageDefinition> Lineages { get; init; } = [];
-
-        public IReadOnlyList<GrantedSpell> Spells { get; init; } = [];
-    }
-
-    private sealed record TraitComplement
-    {
-        public required IReadOnlyList<EffectDefinition> Effects { get; init; }
     }
 }

@@ -101,10 +101,10 @@ public sealed class SrdImporterTests(ApiFactory factory)
         Assert.DoesNotContain(species["dwarf"].Traits, t => t.Slug is "size" or "speed");
 
         var highElf = species["elf"].Lineages.Single(l => l.Slug == "high-elf");
-        Assert.Equal(["prestidigitation", "detect-magic", "misty-step"], highElf.Spells.Select(s => s.Spell));
+        Assert.Equal(["prestidigitation", "detect-magic", "misty-step"], highElf.Traits.Single().Spells.Select(s => s.Spell));
         Assert.Equal(["int", "wis", "cha"], species["elf"].Choices.Single(c => c.Key == "lineageSpellcastingAbility").Options);
         Assert.Equal(10, species["dragonborn"].Lineages.Count);
-        Assert.Equal("thaumaturgy", species["tiefling"].Spells.Single().Spell);
+        Assert.Equal("thaumaturgy", species["tiefling"].Traits.Single(t => t.Slug == "otherworldly-presence").Spells.Single().Spell);
 
         var acolyte = (await db.Backgrounds.SingleAsync(b => b.RulesetVersionId == version && b.Slug == "acolyte")).Data;
         Assert.Contains("- **Skill Proficiencies:** Insight and Religion", acolyte.Description, StringComparison.Ordinal);
@@ -114,6 +114,69 @@ public sealed class SrdImporterTests(ApiFactory factory)
         var bonuses = acolyte.Choices.Single(c => c.Key == "abilityBonuses");
         Assert.Equal((ChoiceKind.AbilityScoreIncrease, 3), (bonuses.Kind, bonuses.Count));
         Assert.Equal(["int", "wis", "cha"], bonuses.Options);
+    }
+
+    [Fact]
+    public async Task Import_ReadsClassesWithTheirTablesAndSubclasses()
+    {
+        var result = await ImportAsync(SrdFiles.Repository);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var classes = await db.Classes
+            .Where(c => c.RulesetVersionId == result.RulesetVersionId)
+            .ToDictionaryAsync(c => c.Slug, c => c.Data);
+        Assert.Equal(12, classes.Count);
+        Assert.All(classes.Values, c => Assert.Equal(Enumerable.Range(1, 20), c.Levels.Select(l => l.Level)));
+        Assert.All(classes.Values, c => Assert.Single(c.Subclasses));
+
+        // Barde, tables du SRD 5.2.1 : dé de vie, jets de sauvegarde, sorts mineurs, préparés et emplacements.
+        var bard = classes["bard"];
+        Assert.Equal(8, bard.HitDie);
+        Assert.Equal([Ability.Charisma, Ability.Dexterity], bard.SavingThrows);
+        Assert.Equal((2, 4), (bard.Levels[0].Cantrips, bard.Levels[0].PreparedSpells));
+        Assert.Equal([2], bard.Levels[0].SpellSlots);
+        Assert.Equal([4, 3, 3, 3, 3, 2, 2, 1, 1], bard.Levels[19].SpellSlots);
+        Assert.Equal("D6", bard.Levels[0].Columns["Bardic Die"]);
+        Assert.Equal(new SpellcastingDefinition
+        {
+            Ability = Ability.Charisma,
+            ChangeOn = SpellPreparationChange.LevelUp,
+            ChangeScope = SpellPreparationScope.OneSpell,
+            SlotRecovery = RestKind.LongRest,
+        }, bard.Spellcasting);
+        // Niveaux corrigés par le complément : la sous-classe au 3, l'Expertise aussi au 9 ; la liste de sorts ignorée.
+        Assert.Contains(bard.Levels[2].Features, f => f.Slug == "bard-subclass");
+        Assert.Contains(bard.Levels[8].Features, f => f.Slug == "expertise");
+        Assert.DoesNotContain(bard.Levels.SelectMany(l => l.Features), f => f.Slug == "bard-spell-list");
+        Assert.Equal(["skills", "tools"], bard.Levels[0].Choices.Select(c => c.Key));
+        Assert.Equal(ChoiceKind.Subclass, bard.Levels[2].Choices.Single().Kind);
+
+        // Magie de pacte : 2 emplacements de niveau 3 au niveau 5 d'occultiste, rendus par un repos court.
+        Assert.Equal([0, 0, 2], classes["warlock"].Levels[4].SpellSlots);
+        Assert.Equal(RestKind.ShortRest, classes["warlock"].Spellcasting?.SlotRecovery);
+
+        Assert.Null(classes["fighter"].Spellcasting);
+        Assert.Equal(3, classes["fighter"].Levels[0].WeaponMasteries);
+        Assert.Equal(2, classes["rogue"].Levels[19].WeaponMasteries);
+        Assert.Equal([4, 6, 8, 12, 14, 16, 19], classes["fighter"].Levels.Where(l => l.Choices.Any(c => c.Key == "feat")).Select(l => l.Level));
+
+        var unarmoredDefense = Assert.IsType<UnarmoredArmorClassEffect>(
+            classes["monk"].Levels[0].Features.Single(f => f.Slug == "unarmored-defense").Effects.Single());
+        Assert.Equal([Ability.Dexterity, Ability.Wisdom], unarmoredDefense.Abilities);
+        Assert.False(unarmoredDefense.ShieldAllowed);
+
+        // Ordre divin : un choix d'options, chacune avec ses effets.
+        var divineOrder = classes["cleric"].Levels[0].Choices.Single(c => c.Key == "divineOrder");
+        Assert.Equal(ChoiceKind.Option, divineOrder.Kind);
+        Assert.Equal(["protector", "thaumaturge"], divineOrder.Features.Select(f => f.Slug));
+        Assert.Contains(new ProficiencyEffect { Kind = ProficiencyKind.Armor, Slug = "heavy" }, divineOrder.Features[0].Effects);
+
+        // Sorts de domaine depuis le tableau de la source.
+        var lifeDomain = classes["cleric"].Subclasses.Single();
+        var domainSpells = lifeDomain.Levels.Single(l => l.Level == 3).Features.Single(f => f.Slug == "life-domain-spells").Spells;
+        Assert.Equal(["aid", "bless", "cure-wounds", "lesser-restoration"], domainSpells.Where(s => s.Level == 3).Select(s => s.Spell));
+        Assert.Equal(9, domainSpells.Max(s => s.Level));
     }
 
     [Fact]
@@ -219,12 +282,40 @@ public sealed class SrdImporterTests(ApiFactory factory)
             }
             else
             {
-                complements[slug]!["spells"]![0]!["spell"] = typo;
+                complements[slug]!["traits"]!["otherworldly-presence"]!["spells"]![0]!["spell"] = typo;
             }
         });
 
         var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
         Assert.Contains($"« {typo} »", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("featureLevels", "l'aptitude deflect-attacks n'a pas de niveau")]
+    [InlineData("subclasses", "aucun complément pour warrior-of-the-open-hand")]
+    [InlineData("spellcasting", "incantation « NONE » dans la source")]
+    public async Task Import_WithInconsistentClassComplement_Fails(string change, string expectedMessage)
+    {
+        using var copy = new SrdCopy();
+        await EditEffectsAsync(copy, "classes.json", classes =>
+        {
+            var monk = classes["monk"]!.AsObject();
+            switch (change)
+            {
+                case "featureLevels":
+                    monk.Remove("featureLevels");
+                    break;
+                case "subclasses":
+                    monk["subclasses"]!.AsObject().Remove("warrior-of-the-open-hand");
+                    break;
+                default:
+                    monk["spellcasting"] = classes["wizard"]!["spellcasting"]!.DeepClone();
+                    break;
+            }
+        });
+
+        var exception = await Assert.ThrowsAsync<InvalidDataException>(() => ImportAsync(copy.Source));
+        Assert.Contains(expectedMessage, exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

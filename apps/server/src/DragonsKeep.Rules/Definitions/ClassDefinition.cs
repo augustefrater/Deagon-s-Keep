@@ -35,8 +35,11 @@ public sealed record ClassLevelDefinition
     /// <summary>Emplacements par niveau de sort : index 0 = niveau 1. Magie de pacte : [0, 0, 2] = deux emplacements de niveau 3.</summary>
     public IReadOnlyList<int> SpellSlots { get; init; } = [];
 
-    /// <summary>Nombre de maîtrises d'armes (colonne « Weapon Mastery »).</summary>
+    /// <summary>Nombre de maîtrises d'armes (colonne « Weapon Mastery », ou 2 pour le paladin, le rôdeur et le roublard).</summary>
     public int? WeaponMasteries { get; init; }
+
+    /// <summary>Autres colonnes de la table, pour l'affichage seulement : « Rages » → « 3 », « Sneak Attack » → « 2d6 ».</summary>
+    public IReadOnlyDictionary<string, string> Columns { get; init; } = new Dictionary<string, string>();
 
     public IReadOnlyList<FeatureDefinition> Features { get; init; } = [];
 
@@ -52,11 +55,8 @@ public sealed record SubclassDefinition
 
     public required string Description { get; init; }
 
-    /// <summary>Niveaux de classe auxquels la sous-classe apporte quelque chose.</summary>
+    /// <summary>Niveaux de classe auxquels la sous-classe apporte quelque chose. Ses sorts sont portés par ses aptitudes.</summary>
     public IReadOnlyList<SubclassLevelDefinition> Levels { get; init; } = [];
-
-    /// <summary>Sorts toujours préparés, par niveau de classe (sorts de domaine du clerc, de serment du paladin…).</summary>
-    public IReadOnlyList<GrantedSpell> Spells { get; init; } = [];
 }
 
 public sealed record SubclassLevelDefinition

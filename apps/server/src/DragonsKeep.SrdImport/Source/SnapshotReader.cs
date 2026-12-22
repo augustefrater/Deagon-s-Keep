@@ -28,10 +28,11 @@ internal sealed class SnapshotReader(string directory)
             ?? throw new InvalidDataException($"{fileName} est vide.");
 
         // Le dossier copié ne contient que du SRD : on le vérifie quand même, enregistrement par enregistrement.
-        // Les enregistrements enfants (traits, bénéfices) n'ont pas de document : ils suivent leur parent.
-        var foreign = records.FirstOrDefault(r => r.Fields is DocumentFields { Document: not Document });
-        if (foreign?.Fields is DocumentFields { Document: var document })
+        // Un enfant sans document (trait, bénéfice) suit son parent, vérifié lui aussi.
+        var foreign = records.FirstOrDefault(r => DocumentOf(r.Fields) is { } document && document != Document);
+        if (foreign is not null)
         {
+            var document = DocumentOf(foreign.Fields);
             throw new InvalidDataException(
                 $"{fileName} : {foreign.Pk} vient du document « {document} », pas de « {Document} ».");
         }
@@ -39,32 +40,34 @@ internal sealed class SnapshotReader(string directory)
         return records;
     }
 
+    private static string? DocumentOf(SourceFields fields) => fields switch
+    {
+        DocumentFields documentFields => documentFields.Document,
+        ChildFields childFields => childFields.Document,
+        _ => null,
+    };
+
     /// <summary>
-    /// Enregistrements enfants (traits, bénéfices) groupés par parent. Un enfant dont le parent n'est pas dans
-    /// <paramref name="parents"/> fait échouer l'import : il serait sinon ignoré sans bruit.
+    /// Enregistrements enfants (traits, bénéfices, aptitudes) groupés par clé de parent. Un enfant dont le parent
+    /// n'est pas dans <paramref name="parents"/> fait échouer l'import : il serait sinon ignoré sans bruit.
     /// </summary>
-    public ILookup<string, SourceRecord<TFields>> ReadChildren<TFields>(
-        string fileName,
-        IEnumerable<SourceRecord<NamedFields>> parents)
+    public ILookup<string, SourceRecord<TFields>> ReadChildren<TFields>(string fileName, IEnumerable<string> parents)
         where TFields : ChildFields
     {
         var children = Read<TFields>(fileName).ToLookup(r => r.Fields.Parent);
-        var parentKeys = parents.Select(p => p.Pk).ToHashSet(StringComparer.Ordinal);
+        var parentKeys = parents.ToHashSet(StringComparer.Ordinal);
         var orphan = children.FirstOrDefault(group => !parentKeys.Contains(group.Key));
         return orphan is null
             ? children
             : throw new InvalidDataException($"{fileName} : parent « {orphan.Key} » inconnu.");
     }
 
-    /// <summary>« srd-2024_dwarf_dwarven-toughness », enfant de « dwarf » → « dwarven-toughness ».</summary>
-    public static string ChildSlug(string pk, string parentSlug)
-    {
-        var slug = Slug(pk);
-        var prefix = parentSlug + "_";
-        return slug.StartsWith(prefix, StringComparison.Ordinal)
-            ? slug[prefix.Length..]
-            : throw new InvalidDataException($"Clé « {pk} » sans le préfixe de son parent « {parentSlug} ».");
-    }
+    /// <summary>
+    /// Slug d'un enregistrement enfant : le dernier segment de sa clé. Les slugs n'utilisent que des tirets,
+    /// les « _ » séparent les parents : « srd-2024_dwarf_dwarven-toughness » → « dwarven-toughness »,
+    /// « srd-2024_cleric_life-domain_preserve-life » → « preserve-life ».
+    /// </summary>
+    public static string ChildSlug(string pk) => Slug(pk).Split('_')[^1];
 
     /// <summary>« srd-2024_bard » → « bard ».</summary>
     public static string Slug(string pk) =>

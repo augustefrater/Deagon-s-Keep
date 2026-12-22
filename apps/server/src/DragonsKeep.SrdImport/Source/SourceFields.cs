@@ -12,10 +12,15 @@ internal abstract class DocumentFields : SourceFields
     public required string Document { get; init; }
 }
 
-/// <summary>Enregistrement enfant (trait d'espèce, bénéfice d'historique) : il porte la clé de son parent.</summary>
+/// <summary>
+/// Enregistrement enfant (trait d'espèce, aptitude de classe…) : il porte la clé de son parent.
+/// Son document est absent (traits, bénéfices) ou présent (aptitudes de classe).
+/// </summary>
 internal abstract class ChildFields : SourceFields
 {
     public required string Parent { get; init; }
+
+    public string? Document { get; init; }
 }
 
 /// <summary>Spell.json.</summary>
@@ -152,4 +157,44 @@ internal sealed class BackgroundBenefitFields : ChildFields
     public required string Name { get; init; }
 
     public required string Desc { get; init; }
+}
+
+/// <summary>CharacterClass.json : classes et sous-classes (SubclassOf renvoie vers la classe).</summary>
+internal sealed class CharacterClassFields : DocumentFields
+{
+    public required string Name { get; init; }
+
+    /// <summary>Présent pour les sous-classes seulement.</summary>
+    public string? Desc { get; init; }
+
+    /// <summary>« D8 ». Absent pour certaines sous-classes.</summary>
+    public string? HitDice { get; init; }
+
+    /// <summary>« FULL », « HALF », « PACT » ou « NONE ».</summary>
+    public required string CasterType { get; init; }
+
+    public required List<string> SavingThrows { get; init; }
+
+    public string? SubclassOf { get; init; }
+}
+
+/// <summary>
+/// ClassFeature.json : une aptitude (FeatureType null), une colonne de la table (« CLASS_TABLE_DATA »,
+/// « SPELL_SLOTS », « PROFICIENCY_BONUS »), le tableau des traits de base, ou une liste d'options.
+/// </summary>
+internal sealed class ClassFeatureFields : ChildFields
+{
+    public required string Name { get; init; }
+
+    public required string Desc { get; init; }
+
+    public string? FeatureType { get; init; }
+}
+
+/// <summary>ClassFeatureItem.json : le niveau où une aptitude est gagnée, ou la valeur d'une colonne à ce niveau.</summary>
+internal sealed class ClassFeatureItemFields : ChildFields
+{
+    public required int Level { get; init; }
+
+    public string? ColumnValue { get; init; }
 }

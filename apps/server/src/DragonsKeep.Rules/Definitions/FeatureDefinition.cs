@@ -14,9 +14,15 @@ public sealed record FeatureDefinition
     public required string Description { get; init; }
 
     public IReadOnlyList<EffectDefinition> Effects { get; init; } = [];
+
+    /// <summary>
+    /// Sorts toujours préparés grâce à cette capacité : sorts de lignée, de domaine, de serment, Druidique
+    /// (Communication avec les animaux)… Ils ne comptent pas dans les sorts préparés de la classe.
+    /// </summary>
+    public IReadOnlyList<GrantedSpell> Spells { get; init; } = [];
 }
 
-/// <summary>Sort accordé à partir d'un niveau de personnage (lignée elfique) ou de classe (sous-classe), toujours préparé.</summary>
+/// <summary>Sort accordé à partir d'un niveau de personnage (trait d'espèce) ou de classe (aptitude de classe), toujours préparé.</summary>
 public sealed record GrantedSpell
 {
     public required int Level { get; init; }

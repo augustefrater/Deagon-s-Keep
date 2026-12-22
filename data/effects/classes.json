@@ -1,0 +1,1899 @@
+{
+  "barbarian": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "martial"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "medium"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      }
+    ],
+    "features": {
+      "unarmored-defense": {
+        "effects": [
+          {
+            "type": "unarmoredArmorClass",
+            "base": 10,
+            "abilities": ["dex", "con"],
+            "shieldAllowed": true
+          }
+        ]
+      },
+      "primal-champion": {
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "str",
+            "value": 4,
+            "maximum": 25
+          },
+          {
+            "type": "modifier",
+            "target": "con",
+            "value": 4,
+            "maximum": 25
+          }
+        ]
+      }
+    },
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "animal-handling",
+              "athletics",
+              "intimidation",
+              "nature",
+              "perception",
+              "survival"
+            ]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "path-of-the-berserker": {}
+    }
+  },
+  "bard": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "changeOn": "levelUp",
+      "changeScope": "oneSpell",
+      "slotRecovery": "longRest"
+    },
+    "featureLevels": {
+      "bard-subclass": [3],
+      "expertise": [2, 9]
+    },
+    "ignoredFeatures": ["bard-spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 3
+          },
+          {
+            "key": "tools",
+            "kind": "tool",
+            "count": 3,
+            "options": [
+              "musical-instrument-bagpipes",
+              "musical-instrument-drum",
+              "musical-instrument-dulcimer",
+              "musical-instrument-flute",
+              "musical-instrument-horn",
+              "musical-instrument-lute",
+              "musical-instrument-lyre",
+              "musical-instrument-pan-flute",
+              "musical-instrument-shawm",
+              "musical-instrument-viol"
+            ]
+          }
+        ]
+      },
+      "2": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 2
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "9": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 2
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "college-of-lore": {
+        "levels": {
+          "3": {
+            "choices": [
+              {
+                "key": "skills",
+                "kind": "skill",
+                "count": 3
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cleric": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "medium"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      }
+    ],
+    "spellcasting": {
+      "ability": "wis",
+      "changeOn": "longRest",
+      "changeScope": "wholeList",
+      "slotRecovery": "longRest"
+    },
+    "ignoredFeatures": ["cleric-spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": ["history", "insight", "medicine", "persuasion", "religion"]
+          },
+          {
+            "key": "divineOrder",
+            "kind": "option",
+            "count": 1,
+            "features": [
+              {
+                "slug": "protector",
+                "name": "Protector",
+                "description": "Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.",
+                "effects": [
+                  {
+                    "type": "proficiency",
+                    "kind": "weapon",
+                    "slug": "martial"
+                  },
+                  {
+                    "type": "proficiency",
+                    "kind": "armor",
+                    "slug": "heavy"
+                  }
+                ]
+              },
+              {
+                "slug": "thaumaturge",
+                "name": "Thaumaturge",
+                "description": "You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1)."
+              }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "life-domain": {
+        "features": {
+          "life-domain-spells": {
+            "spells": [
+              {
+                "level": 3,
+                "spell": "aid"
+              },
+              {
+                "level": 3,
+                "spell": "bless"
+              },
+              {
+                "level": 3,
+                "spell": "cure-wounds"
+              },
+              {
+                "level": 3,
+                "spell": "lesser-restoration"
+              },
+              {
+                "level": 5,
+                "spell": "mass-healing-word"
+              },
+              {
+                "level": 5,
+                "spell": "revivify"
+              },
+              {
+                "level": 7,
+                "spell": "aura-of-life"
+              },
+              {
+                "level": 7,
+                "spell": "death-ward"
+              },
+              {
+                "level": 9,
+                "spell": "greater-restoration"
+              },
+              {
+                "level": 9,
+                "spell": "mass-cure-wounds"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "druid": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      },
+      {
+        "kind": "tool",
+        "slug": "herbalism-kit"
+      }
+    ],
+    "spellcasting": {
+      "ability": "wis",
+      "changeOn": "longRest",
+      "changeScope": "wholeList",
+      "slotRecovery": "longRest"
+    },
+    "ignoredFeatures": ["druid-spell-list"],
+    "features": {
+      "druidic": {
+        "effects": [
+          {
+            "type": "proficiency",
+            "kind": "language",
+            "slug": "druidic"
+          }
+        ],
+        "spells": [
+          {
+            "level": 1,
+            "spell": "speak-with-animals"
+          }
+        ]
+      }
+    },
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "animal-handling",
+              "arcana",
+              "insight",
+              "medicine",
+              "nature",
+              "perception",
+              "religion",
+              "survival"
+            ]
+          },
+          {
+            "key": "primalOrder",
+            "kind": "option",
+            "count": 1,
+            "features": [
+              {
+                "slug": "magician",
+                "name": "Magician",
+                "description": "You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1)."
+              },
+              {
+                "slug": "warden",
+                "name": "Warden",
+                "description": "Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.",
+                "effects": [
+                  {
+                    "type": "proficiency",
+                    "kind": "weapon",
+                    "slug": "martial"
+                  },
+                  {
+                    "type": "proficiency",
+                    "kind": "armor",
+                    "slug": "medium"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "circle-of-the-land": {
+        "levels": {
+          "3": {
+            "choices": [
+              {
+                "key": "landType",
+                "kind": "option",
+                "count": 1,
+                "features": [
+                  {
+                    "slug": "arid",
+                    "name": "Arid Land",
+                    "description": "Circle Spells of the Arid Land table.",
+                    "spells": [
+                      {
+                        "level": 3,
+                        "spell": "blur"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "burning-hands"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "fire-bolt"
+                      },
+                      {
+                        "level": 5,
+                        "spell": "fireball"
+                      },
+                      {
+                        "level": 7,
+                        "spell": "blight"
+                      },
+                      {
+                        "level": 9,
+                        "spell": "wall-of-stone"
+                      }
+                    ]
+                  },
+                  {
+                    "slug": "polar",
+                    "name": "Polar Land",
+                    "description": "Circle Spells of the Polar Land table.",
+                    "spells": [
+                      {
+                        "level": 3,
+                        "spell": "fog-cloud"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "hold-person"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "ray-of-frost"
+                      },
+                      {
+                        "level": 5,
+                        "spell": "sleet-storm"
+                      },
+                      {
+                        "level": 7,
+                        "spell": "ice-storm"
+                      },
+                      {
+                        "level": 9,
+                        "spell": "cone-of-cold"
+                      }
+                    ]
+                  },
+                  {
+                    "slug": "temperate",
+                    "name": "Temperate Land",
+                    "description": "Circle Spells of the Temperate Land table.",
+                    "spells": [
+                      {
+                        "level": 3,
+                        "spell": "misty-step"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "shocking-grasp"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "sleep"
+                      },
+                      {
+                        "level": 5,
+                        "spell": "lightning-bolt"
+                      },
+                      {
+                        "level": 7,
+                        "spell": "freedom-of-movement"
+                      },
+                      {
+                        "level": 9,
+                        "spell": "tree-stride"
+                      }
+                    ]
+                  },
+                  {
+                    "slug": "tropical",
+                    "name": "Tropical Land",
+                    "description": "Circle Spells of the Tropical Land table.",
+                    "spells": [
+                      {
+                        "level": 3,
+                        "spell": "acid-splash"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "ray-of-sickness"
+                      },
+                      {
+                        "level": 3,
+                        "spell": "web"
+                      },
+                      {
+                        "level": 5,
+                        "spell": "stinking-cloud"
+                      },
+                      {
+                        "level": 7,
+                        "spell": "polymorph"
+                      },
+                      {
+                        "level": 9,
+                        "spell": "insect-plague"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "fighter": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "martial"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "medium"
+      },
+      {
+        "kind": "armor",
+        "slug": "heavy"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      }
+    ],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "acrobatics",
+              "animal-handling",
+              "athletics",
+              "history",
+              "insight",
+              "intimidation",
+              "persuasion",
+              "perception",
+              "survival"
+            ]
+          },
+          {
+            "key": "fightingStyle",
+            "kind": "feat",
+            "count": 1,
+            "options": ["archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "6": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "14": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "champion": {
+        "levels": {
+          "7": {
+            "choices": [
+              {
+                "key": "fightingStyle",
+                "kind": "feat",
+                "count": 1,
+                "options": ["archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "monk": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "hand-crossbow"
+      },
+      {
+        "kind": "weapon",
+        "slug": "scimitar"
+      },
+      {
+        "kind": "weapon",
+        "slug": "shortsword"
+      }
+    ],
+    "featureLevels": {
+      "deflect-attacks": [3]
+    },
+    "features": {
+      "unarmored-defense": {
+        "effects": [
+          {
+            "type": "unarmoredArmorClass",
+            "base": 10,
+            "abilities": ["dex", "wis"],
+            "shieldAllowed": false
+          }
+        ]
+      },
+      "body-and-mind": {
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "dex",
+            "value": 4,
+            "maximum": 25
+          },
+          {
+            "type": "modifier",
+            "target": "wis",
+            "value": 4,
+            "maximum": 25
+          }
+        ]
+      }
+    },
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": ["acrobatics", "athletics", "history", "insight", "religion", "stealth"]
+          },
+          {
+            "key": "tools",
+            "kind": "tool",
+            "count": 1,
+            "options": [
+              "alchemists-supplies",
+              "brewers-supplies",
+              "calligraphers-supplies",
+              "carpenters-tools",
+              "cartographers-tools",
+              "cobblers-tools",
+              "cooks-utensils",
+              "glassblowers-tools",
+              "jewelers-tools",
+              "leatherworkers-tools",
+              "masons-tools",
+              "painters-supplies",
+              "potters-tools",
+              "smiths-tools",
+              "tinkers-tools",
+              "weavers-tools",
+              "woodcarvers-tools",
+              "musical-instrument-bagpipes",
+              "musical-instrument-drum",
+              "musical-instrument-dulcimer",
+              "musical-instrument-flute",
+              "musical-instrument-horn",
+              "musical-instrument-lute",
+              "musical-instrument-lyre",
+              "musical-instrument-pan-flute",
+              "musical-instrument-shawm",
+              "musical-instrument-viol"
+            ]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "warrior-of-the-open-hand": {}
+    }
+  },
+  "paladin": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "martial"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "medium"
+      },
+      {
+        "kind": "armor",
+        "slug": "heavy"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "changeOn": "longRest",
+      "changeScope": "oneSpell",
+      "slotRecovery": "longRest"
+    },
+    "weaponMasteries": 2,
+    "ignoredFeatures": ["spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "athletics",
+              "insight",
+              "intimidation",
+              "medicine",
+              "persuasion",
+              "religion"
+            ]
+          }
+        ]
+      },
+      "2": {
+        "choices": [
+          {
+            "key": "fightingStyle",
+            "kind": "feat",
+            "count": 1,
+            "options": ["archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "oath-of-devotion": {
+        "features": {
+          "spells": {
+            "spells": [
+              {
+                "level": 3,
+                "spell": "protection-from-evil-and-good"
+              },
+              {
+                "level": 3,
+                "spell": "shield-of-faith"
+              },
+              {
+                "level": 5,
+                "spell": "aid"
+              },
+              {
+                "level": 5,
+                "spell": "zone-of-truth"
+              },
+              {
+                "level": 9,
+                "spell": "beacon-of-hope"
+              },
+              {
+                "level": 9,
+                "spell": "dispel-magic"
+              },
+              {
+                "level": 13,
+                "spell": "freedom-of-movement"
+              },
+              {
+                "level": 13,
+                "spell": "guardian-of-faith"
+              },
+              {
+                "level": 17,
+                "spell": "commune"
+              },
+              {
+                "level": 17,
+                "spell": "flame-strike"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "ranger": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "martial"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "armor",
+        "slug": "medium"
+      },
+      {
+        "kind": "armor",
+        "slug": "shield"
+      }
+    ],
+    "spellcasting": {
+      "ability": "wis",
+      "changeOn": "longRest",
+      "changeScope": "oneSpell",
+      "slotRecovery": "longRest"
+    },
+    "weaponMasteries": 2,
+    "ignoredFeatures": ["spell-list"],
+    "features": {
+      "favored-enemy": {
+        "spells": [
+          {
+            "level": 1,
+            "spell": "hunters-mark"
+          }
+        ]
+      }
+    },
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 3,
+            "options": [
+              "animal-handling",
+              "athletics",
+              "insight",
+              "investigation",
+              "nature",
+              "perception",
+              "stealth",
+              "survival"
+            ]
+          }
+        ]
+      },
+      "2": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 1
+          },
+          {
+            "key": "languages",
+            "kind": "language",
+            "count": 2
+          },
+          {
+            "key": "fightingStyle",
+            "kind": "feat",
+            "count": 1,
+            "options": ["archery", "defense", "great-weapon-fighting", "two-weapon-fighting"]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "9": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 2
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "hunter": {}
+    }
+  },
+  "rogue": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "weapon",
+        "slug": "hand-crossbow"
+      },
+      {
+        "kind": "weapon",
+        "slug": "rapier"
+      },
+      {
+        "kind": "weapon",
+        "slug": "scimitar"
+      },
+      {
+        "kind": "weapon",
+        "slug": "shortsword"
+      },
+      {
+        "kind": "weapon",
+        "slug": "whip"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      },
+      {
+        "kind": "tool",
+        "slug": "thieves-tools"
+      }
+    ],
+    "weaponMasteries": 2,
+    "features": {
+      "thieves-cant": {
+        "effects": [
+          {
+            "type": "proficiency",
+            "kind": "language",
+            "slug": "thieves-cant"
+          }
+        ]
+      }
+    },
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 4,
+            "options": [
+              "acrobatics",
+              "athletics",
+              "deception",
+              "insight",
+              "intimidation",
+              "investigation",
+              "perception",
+              "persuasion",
+              "sleight-of-hand",
+              "stealth"
+            ]
+          },
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 2
+          },
+          {
+            "key": "languages",
+            "kind": "language",
+            "count": 1
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "6": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 2
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "10": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "thief": {}
+    }
+  },
+  "sorcerer": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "changeOn": "levelUp",
+      "changeScope": "oneSpell",
+      "slotRecovery": "longRest"
+    },
+    "featureLevels": {
+      "metamagic-options": [2]
+    },
+    "ignoredFeatures": ["sorcerer-spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": ["arcana", "deception", "insight", "intimidation", "persuasion", "religion"]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "draconic-sorcery": {
+        "features": {
+          "draconic-resilience": {
+            "effects": [
+              {
+                "type": "modifier",
+                "target": "hitPointsPerLevel",
+                "value": 1
+              },
+              {
+                "type": "unarmoredArmorClass",
+                "base": 10,
+                "abilities": ["dex", "cha"],
+                "shieldAllowed": true
+              }
+            ]
+          },
+          "draconic-spells": {
+            "spells": [
+              {
+                "level": 3,
+                "spell": "alter-self"
+              },
+              {
+                "level": 3,
+                "spell": "chromatic-orb"
+              },
+              {
+                "level": 3,
+                "spell": "command"
+              },
+              {
+                "level": 3,
+                "spell": "dragons-breath"
+              },
+              {
+                "level": 5,
+                "spell": "fear"
+              },
+              {
+                "level": 5,
+                "spell": "fly"
+              },
+              {
+                "level": 7,
+                "spell": "arcane-eye"
+              },
+              {
+                "level": 7,
+                "spell": "charm-monster"
+              },
+              {
+                "level": 9,
+                "spell": "legend-lore"
+              },
+              {
+                "level": 9,
+                "spell": "summon-dragon"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "warlock": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      },
+      {
+        "kind": "armor",
+        "slug": "light"
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "changeOn": "levelUp",
+      "changeScope": "oneSpell",
+      "slotRecovery": "shortRest"
+    },
+    "featureLevels": {
+      "eldritch-invocation-options": [1]
+    },
+    "ignoredFeatures": ["warlock-spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "arcana",
+              "deception",
+              "history",
+              "intimidation",
+              "investigation",
+              "nature",
+              "religion"
+            ]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "fiend-patron": {
+        "features": {
+          "fiend-spells": {
+            "spells": [
+              {
+                "level": 3,
+                "spell": "burning-hands"
+              },
+              {
+                "level": 3,
+                "spell": "command"
+              },
+              {
+                "level": 3,
+                "spell": "scorching-ray"
+              },
+              {
+                "level": 3,
+                "spell": "suggestion"
+              },
+              {
+                "level": 5,
+                "spell": "fireball"
+              },
+              {
+                "level": 5,
+                "spell": "stinking-cloud"
+              },
+              {
+                "level": 7,
+                "spell": "fire-shield"
+              },
+              {
+                "level": 7,
+                "spell": "wall-of-fire"
+              },
+              {
+                "level": 9,
+                "spell": "geas"
+              },
+              {
+                "level": 9,
+                "spell": "insect-plague"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "wizard": {
+    "proficiencies": [
+      {
+        "kind": "weapon",
+        "slug": "simple"
+      }
+    ],
+    "spellcasting": {
+      "ability": "int",
+      "changeOn": "longRest",
+      "changeScope": "wholeList",
+      "slotRecovery": "longRest",
+      "usesSpellbook": true
+    },
+    "ignoredFeatures": ["wizard-spell-list"],
+    "levels": {
+      "1": {
+        "choices": [
+          {
+            "key": "skills",
+            "kind": "skill",
+            "count": 2,
+            "options": [
+              "arcana",
+              "history",
+              "insight",
+              "investigation",
+              "medicine",
+              "nature",
+              "religion"
+            ]
+          }
+        ]
+      },
+      "2": {
+        "choices": [
+          {
+            "key": "expertise",
+            "kind": "expertise",
+            "count": 1,
+            "options": ["arcana", "history", "investigation", "medicine", "nature", "religion"]
+          }
+        ]
+      },
+      "3": {
+        "choices": [
+          {
+            "key": "subclass",
+            "kind": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      "4": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "8": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "12": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "16": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      },
+      "19": {
+        "choices": [
+          {
+            "key": "feat",
+            "kind": "feat",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "subclasses": {
+      "evoker": {}
+    }
+  }
+}
