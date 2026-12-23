@@ -1,4 +1,4 @@
-import { tokens } from './tokens.ts';
+import { highContrastColor, tokens } from './tokens.ts';
 
 interface TokenTree {
   readonly [key: string]: string | TokenTree;
@@ -28,6 +28,17 @@ export function toCssVariables(tree: TokenTree = tokens, prefix = '--dk'): Recor
 /** Feuille de style `:root { ... }` prête à être injectée dans la page. */
 export function toCssStylesheet(selector = ':root'): string {
   const declarations = Object.entries(toCssVariables())
+    .map(([name, value]) => `  ${name}: ${value};`)
+    .join('\n');
+  return `${selector} {\n${declarations}\n}\n`;
+}
+
+/**
+ * Feuille qui remplace les variables de couleur quand le contraste renforcé est activé
+ * (attribut `data-high-contrast` sur `<html>`). Les noms des variables ne changent pas.
+ */
+export function toHighContrastStylesheet(selector = ':root[data-high-contrast]'): string {
+  const declarations = Object.entries(toCssVariables({ color: highContrastColor }))
     .map(([name, value]) => `  ${name}: ${value};`)
     .join('\n');
   return `${selector} {\n${declarations}\n}\n`;

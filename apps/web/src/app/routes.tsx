@@ -73,6 +73,13 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'profil',
+                handle: handle('Profil'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/ProfilePage')).ProfilePage,
+                }),
+              },
+              {
                 path: 'campagnes/:campaignId/musique',
                 handle: handle('Musique'),
                 lazy: async () => ({
@@ -80,6 +87,24 @@ export const routes: RouteObject[] = [
                 }),
               },
             ],
+          },
+          // Paramètres, FAQ et contact : ouverts aussi aux visiteurs
+          {
+            path: 'parametres',
+            handle: handle('Paramètres'),
+            lazy: async () => ({
+              Component: (await import('@/pages/SettingsPage')).SettingsPage,
+            }),
+          },
+          {
+            path: 'faq',
+            handle: handle('Foire aux questions'),
+            lazy: async () => ({ Component: (await import('@/pages/FaqPage')).FaqPage }),
+          },
+          {
+            path: 'contact',
+            handle: handle('Nous contacter'),
+            lazy: async () => ({ Component: (await import('@/pages/ContactPage')).ContactPage }),
           },
           {
             path: 'campagnes/:campaignId/mj',

@@ -21,6 +21,16 @@ export interface RegisterRequest {
   displayName: string;
 }
 
+export interface ChangeEmailRequest {
+  newEmail: string;
+  currentPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -33,7 +43,11 @@ export const PASSWORD_MIN_LENGTH = 8;
 
 /**
  * Routes d'authentification et de compte. `register`, `login` et `refresh` sont publiques ;
- * `getAccount` exige un jeton, passé explicitement ou fourni par le client (`getAccessToken`).
+ * les routes `/api/account` exigent un jeton, passé explicitement (`getAccount`) ou fourni
+ * par le client (`getAccessToken`).
+ *
+ * Le changement d'email ou de mot de passe déconnecte les autres sessions : le serveur
+ * renvoie une nouvelle paire de jetons pour rester connecté sur celle-ci.
  */
 export function createAuthApi(api: ApiClient) {
   return {
@@ -46,6 +60,12 @@ export function createAuthApi(api: ApiClient) {
         '/api/account',
         accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined,
       ),
+    updateProfile: (displayName: string) => api.patch<Account>('/api/account', { displayName }),
+    changeEmail: (request: ChangeEmailRequest) =>
+      api.put<AccessTokenResponse>('/api/account/email', request),
+    changePassword: (request: ChangePasswordRequest) =>
+      api.put<AccessTokenResponse>('/api/account/password', request),
+    deleteAccount: (currentPassword: string) => api.delete('/api/account', { currentPassword }),
   };
 }
 

@@ -147,3 +147,115 @@ test.describe('tableau de bord MJ', () => {
     });
   }
 });
+
+test.describe('pages du menu du compte', () => {
+  for (const [path, title] of [
+    ['/profil', 'Profil'],
+    ['/parametres', 'Paramètres'],
+    ['/faq', 'Foire aux questions'],
+    ['/contact', 'Nous contacter'],
+  ] as const) {
+    test(`${title} respecte WCAG 2.2 AA et tient dans 320px de large`, async ({ page }) => {
+      await signIn(page);
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expectNoAxeViolations(page);
+
+      await page.setViewportSize({ width: 320, height: 640 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    });
+  }
+
+  test('Profil : le formulaire ouvert sur place respecte WCAG 2.2 AA', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/profil');
+    await page.getByRole('button', { name: 'Modifier : Adresse email' }).click();
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test('Profil : la boîte de suppression respecte WCAG 2.2 AA, erreurs comprises', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto('/profil');
+    await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Supprimer définitivement' }).click();
+    await expect(dialog.locator('[aria-invalid="true"]')).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Supprimer mon compte' })).toBeFocused();
+  });
+
+  test('FAQ et contact : réponses ouvertes et erreurs affichées restent lisibles', async ({
+    page,
+  }) => {
+    await page.goto('/faq');
+    for (const question of await page.locator('.dk-faq__trigger').all()) await question.click();
+    await expectNoAxeViolations(page);
+
+    await page.goto('/contact');
+    await page.getByRole('button', { name: 'Envoyer le message' }).click();
+    await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe('réglages d’affichage', () => {
+  /** Active tous les réglages à la fois, le cas le plus exigeant pour la mise en page. */
+  async function enableAll(page: Page) {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'dk.preferences',
+        JSON.stringify({
+          boldText: true,
+          simpleHeadings: true,
+          textSpacing: true,
+          highContrast: true,
+          underlineLinks: true,
+          reduceMotion: true,
+          strongFocus: true,
+        }),
+      ),
+    );
+  }
+
+  test('s’appliquent dès le chargement et sont conservés', async ({ page }) => {
+    await page.goto('/parametres');
+    // L'interrupteur natif est masqué visuellement : on clique sur son libellé, comme un joueur
+    await page.locator('label', { hasText: 'Contraste renforcé' }).click();
+    await expect(page.getByRole('switch', { name: 'Contraste renforcé' })).toBeChecked();
+    await page.reload();
+
+    await expect(page.locator('html')).toHaveAttribute('data-high-contrast', '');
+    await expect(page.getByRole('switch', { name: 'Contraste renforcé' })).toBeChecked();
+    const background = await page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+    expect(background).toBe('rgb(0, 0, 0)');
+  });
+
+  for (const path of ['/', '/parametres', '/campagnes', '/campagnes/demo/mj', '/profil']) {
+    test(`tous activés, ${path} respecte WCAG 2.2 AA et tient dans 320px`, async ({ page }) => {
+      await enableAll(page);
+      await signIn(page);
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoAxeViolations(page);
+
+      await page.setViewportSize({ width: 320, height: 640 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    });
+  }
+});

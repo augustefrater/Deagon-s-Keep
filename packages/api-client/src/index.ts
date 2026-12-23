@@ -12,9 +12,17 @@ export {
   type AccessTokenResponse,
   type Account,
   type AuthApi,
+  type ChangeEmailRequest,
+  type ChangePasswordRequest,
   type LoginRequest,
   type RegisterRequest,
 } from './http/auth.ts';
+export {
+  createContactApi,
+  type ContactApi,
+  type ContactRequest,
+  type ContactTopic,
+} from './http/contact.ts';
 export {
   createHubConnection,
   RECONNECT_DELAYS_MS,

@@ -3,10 +3,12 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 import { resetAuthForTests } from '@/features/auth/auth-store';
+import { resetPreferencesForTests } from '@/features/preferences/preferences-store';
 
 afterEach(() => {
   cleanup();
   resetAuthForTests();
+  resetPreferencesForTests();
   vi.unstubAllGlobals();
 });
 

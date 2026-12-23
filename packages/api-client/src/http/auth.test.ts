@@ -35,4 +35,26 @@ describe('createAuthApi', () => {
       'Bearer t1',
     );
   });
+
+  it('appelle les routes du compte connecté avec les bons corps', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(ok({})));
+    const auth = createAuthApi(createApiClient({ fetch: fetchMock }));
+
+    await auth.updateProfile('Ysolde la Sage');
+    await auth.changeEmail({ newEmail: 'n@b.c', currentPassword: 'secret123' });
+    await auth.changePassword({ currentPassword: 'secret123', newPassword: 'nouveau123' });
+    await auth.deleteAccount('secret123');
+
+    const calls = fetchMock.mock.calls.map(([url, init]) => [url, init?.method, init?.body]);
+    expect(calls).toEqual([
+      ['/api/account', 'PATCH', '{"displayName":"Ysolde la Sage"}'],
+      ['/api/account/email', 'PUT', '{"newEmail":"n@b.c","currentPassword":"secret123"}'],
+      [
+        '/api/account/password',
+        'PUT',
+        '{"currentPassword":"secret123","newPassword":"nouveau123"}',
+      ],
+      ['/api/account', 'DELETE', '{"currentPassword":"secret123"}'],
+    ]);
+  });
 });

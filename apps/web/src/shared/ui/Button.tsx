@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import {
   Button as AriaButton,
   Link as AriaLink,
@@ -9,8 +10,9 @@ import {
  * - `primary` : jaune, l'action principale d'un écran (une seule par zone).
  * - `secondary` : pastille sombre, actions courantes (« Connexion », « Valider »).
  * - `subtle` : pastille bleue, navigation et actions de moindre poids (« Inscription »).
+ * - `danger` : action destructrice et définitive (« Supprimer mon compte »).
  */
-export type Variant = 'primary' | 'secondary' | 'subtle';
+export type Variant = 'primary' | 'secondary' | 'subtle' | 'danger';
 
 function classes(variant: Variant, extra?: string) {
   return ['dk-button', `dk-button--${variant}`, extra].filter(Boolean).join(' ');
@@ -19,6 +21,8 @@ function classes(variant: Variant, extra?: string) {
 export interface ButtonProps extends Omit<AriaButtonProps, 'className'> {
   variant?: Variant;
   className?: string;
+  /** Pour rendre le focus au bouton (React 19 : `ref` est une prop comme les autres). */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /**
