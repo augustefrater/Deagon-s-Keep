@@ -30,4 +30,7 @@ public static class CharacterErrorCodes
 
     /// <summary>Les niveaux d'une classe ne vont pas de 1 à n sans trou, ou dépassent 20.</summary>
     public const string InvalidLevels = "invalid_levels";
+
+    /// <summary>Plus d'une armure, ou plus d'un bouclier, équipés en même temps.</summary>
+    public const string InvalidEquipment = "invalid_equipment";
 }

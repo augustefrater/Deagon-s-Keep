@@ -7,7 +7,7 @@ namespace DragonsKeep.Rules.Characters;
 /// Valide les choix du build contre ceux que les données déclarent, dans l'ordre de l'assistant : espèce,
 /// historique et son don d'origine, langues, puis chaque niveau de classe (et de sous-classe). Le moteur ne
 /// connaît aucune classe ni aucun don : tout vient des <see cref="ChoiceDefinition"/>.
-/// Les compétences, outils, langues et caractéristiques sont suivis au fil des choix : une compétence déjà
+/// Les maîtrises (dans <see cref="CharacterChoices"/>) et les caractéristiques sont suivies au fil des choix : une compétence déjà
 /// maîtrisée n'est plus proposée, un prérequis de don se juge sur les valeurs atteintes à ce niveau.
 /// </summary>
 internal sealed class ChoiceResolver
@@ -21,11 +21,6 @@ internal sealed class ChoiceResolver
     private readonly List<CharacterError> _errors;
     private readonly CharacterChoices _result = new();
     private readonly Dictionary<Ability, int>? _scores;
-    private readonly HashSet<string> _skills = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _tools = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _expertise = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _languages = new(StringComparer.Ordinal) { "common" };
-    private readonly HashSet<string> _masteries = new(StringComparer.Ordinal);
     private SpeciesDefinition? _species;
     private ClassDefinition? _class;
     private SubclassDefinition? _subclass;
@@ -95,7 +90,7 @@ internal sealed class ChoiceResolver
     /// <summary>Le Commun, plus deux langues standard au choix.</summary>
     private void ResolveLanguages(IReadOnlyList<string> languages)
     {
-        var standard = _ruleset.Languages.Values.Where(l => l.Standard && !_languages.Contains(l.Slug)).Select(l => l.Slug).ToHashSet(StringComparer.Ordinal);
+        var standard = _ruleset.Languages.Values.Where(l => l.Standard && !_result.Languages.Contains(l.Slug)).Select(l => l.Slug).ToHashSet(StringComparer.Ordinal);
         var message = $"Choose {CreationLanguages} standard languages, besides Common.";
         var chosen = new List<string>();
         for (var i = 0; i < languages.Count; i++)
@@ -124,7 +119,7 @@ internal sealed class ChoiceResolver
             _errors.Add(new CharacterError("languages", CharacterErrorCodes.ChoiceInvalid, message));
         }
 
-        _languages.UnionWith(chosen);
+        _result.Languages.UnionWith(chosen);
     }
 
     /// <summary>
@@ -354,19 +349,19 @@ internal sealed class ChoiceResolver
 
         var options = choice.Kind switch
         {
-            ChoiceKind.Skill => Declared(_ruleset.Skills.Keys).Except(_skills),
-            ChoiceKind.Tool => Declared(Tools()).Except(_tools),
-            ChoiceKind.SkillOrTool => Declared(_ruleset.Skills.Keys.Concat(Tools())).Except(_skills).Except(_tools),
+            ChoiceKind.Skill => Declared(_ruleset.Skills.Keys).Except(_result.Skills),
+            ChoiceKind.Tool => Declared(Tools()).Except(_result.Tools),
+            ChoiceKind.SkillOrTool => Declared(_ruleset.Skills.Keys.Concat(Tools())).Except(_result.Skills).Except(_result.Tools),
             // L'Expertise porte sur une compétence déjà maîtrisée.
-            ChoiceKind.Expertise => Declared(_ruleset.Skills.Keys).Where(_skills.Contains).Except(_expertise),
-            ChoiceKind.Language => Declared(_ruleset.Languages.Keys).Except(_languages),
+            ChoiceKind.Expertise => Declared(_ruleset.Skills.Keys).Where(_result.Skills.Contains).Except(_result.Expertise),
+            ChoiceKind.Language => Declared(_ruleset.Languages.Keys).Except(_result.Languages),
             ChoiceKind.Cantrip => Declared(SpellsOf(context.SpellList, 0, 0)),
             ChoiceKind.Spell => Declared(SpellsOf(context.SpellList, 1, choice.MaxSpellLevel ?? 9)),
             ChoiceKind.SpellList => Declared(_ruleset.Classes.Values.Where(c => c.Spellcasting is not null).Select(c => c.Slug)),
             ChoiceKind.SpellcastingAbility => Declared(AbilityCodes.All),
             ChoiceKind.Subclass => Declared(_class?.Subclasses.Select(s => s.Slug) ?? []),
             ChoiceKind.Lineage => Declared(_species?.Lineages.Select(l => l.Slug) ?? []),
-            ChoiceKind.WeaponMastery => Declared(_ruleset.Items.Values.Where(i => i.Weapon?.Mastery is not null).Select(i => i.Slug)).Except(_masteries),
+            ChoiceKind.WeaponMastery => Declared(_ruleset.Items.Values.Where(i => i.Weapon?.Mastery is not null).Select(i => i.Slug)).Except(_result.WeaponMasteries),
             ChoiceKind.Option => choice.Features.Select(f => f.Slug),
             ChoiceKind.Size => choice.Options,
             _ => throw new InvalidOperationException($"Choice kind {choice.Kind} is not a list of slugs."),
@@ -380,23 +375,23 @@ internal sealed class ChoiceResolver
         switch (choice.Definition.Kind)
         {
             case ChoiceKind.Skill:
-                _skills.UnionWith(choice.Slugs);
+                _result.Skills.UnionWith(choice.Slugs);
                 break;
             case ChoiceKind.Tool:
-                _tools.UnionWith(choice.Slugs);
+                _result.Tools.UnionWith(choice.Slugs);
                 break;
             case ChoiceKind.SkillOrTool:
-                _skills.UnionWith(choice.Slugs.Where(_ruleset.Skills.ContainsKey));
-                _tools.UnionWith(choice.Slugs.Where(s => !_ruleset.Skills.ContainsKey(s)));
+                _result.Skills.UnionWith(choice.Slugs.Where(_ruleset.Skills.ContainsKey));
+                _result.Tools.UnionWith(choice.Slugs.Where(s => !_ruleset.Skills.ContainsKey(s)));
                 break;
             case ChoiceKind.Expertise:
-                _expertise.UnionWith(choice.Slugs);
+                _result.Expertise.UnionWith(choice.Slugs);
                 break;
             case ChoiceKind.Language:
-                _languages.UnionWith(choice.Slugs);
+                _result.Languages.UnionWith(choice.Slugs);
                 break;
             case ChoiceKind.WeaponMastery:
-                _masteries.UnionWith(choice.Slugs);
+                _result.WeaponMasteries.UnionWith(choice.Slugs);
                 break;
             case ChoiceKind.SpellList:
                 context = context with { SpellList = choice.Slugs[0] };
@@ -439,10 +434,14 @@ internal sealed class ChoiceResolver
         {
             var known = proficiency.Kind switch
             {
-                ProficiencyKind.Skill => _skills,
-                ProficiencyKind.Tool => _tools,
-                ProficiencyKind.Language => _languages,
-                _ => null,
+                ProficiencyKind.Skill => _result.Skills,
+                ProficiencyKind.Tool => _result.Tools,
+                ProficiencyKind.Language => _result.Languages,
+                ProficiencyKind.Armor => _result.Armor,
+                ProficiencyKind.Weapon => _result.Weapons,
+                // Les jets de sauvegarde sont des caractéristiques : la fiche les lit dans la classe et les effets.
+                ProficiencyKind.SavingThrow => null,
+                _ => throw new ArgumentOutOfRangeException(nameof(proficiencies), proficiency.Kind, "Unknown proficiency kind."),
             };
             known?.Add(proficiency.Slug);
         }
@@ -450,10 +449,10 @@ internal sealed class ChoiceResolver
 
     private bool IsKnownProficiency(ChoiceKind kind, string slug) => kind switch
     {
-        ChoiceKind.Skill => _skills.Contains(slug),
-        ChoiceKind.Tool => _tools.Contains(slug),
-        ChoiceKind.SkillOrTool => _skills.Contains(slug) || _tools.Contains(slug),
-        ChoiceKind.Language => _languages.Contains(slug),
+        ChoiceKind.Skill => _result.Skills.Contains(slug),
+        ChoiceKind.Tool => _result.Tools.Contains(slug),
+        ChoiceKind.SkillOrTool => _result.Skills.Contains(slug) || _result.Tools.Contains(slug),
+        ChoiceKind.Language => _result.Languages.Contains(slug),
         _ => false,
     };
 

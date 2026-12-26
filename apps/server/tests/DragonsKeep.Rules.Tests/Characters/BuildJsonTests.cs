@@ -37,7 +37,7 @@ public sealed class BuildJsonTests
             "spellbook": null,
             "levels": [{
               "level": 1,
-              "hitPoints": { "method": "max", "value": 8 },
+              "hitPoints": { "method": "max" },
               "choices": {
                 "skills": ["deception", "performance", "persuasion"],
                 "tools": ["musical-instrument-lute", "musical-instrument-flute", "musical-instrument-drum"],
@@ -57,7 +57,7 @@ public sealed class BuildJsonTests
         Assert.Equal(AbilityScoreMethod.PointBuy, build.AbilityScores!.Method);
         Assert.Equal(15, build.AbilityScores.Base[Ability.Charisma]);
         var level = Assert.Single(Assert.Single(build.Classes).Levels);
-        Assert.Equal((HitPointsMethod.Max, 8), (level.HitPoints.Method, level.HitPoints.Value));
+        Assert.Equal((HitPointsMethod.Max, null), (level.HitPoints.Method, level.HitPoints.Value));
 
         // Les valeurs des choix gardent leur forme JSON : le moteur les lit selon le type que les données déclarent.
         Assert.Equal(JsonValueKind.String, build.SpeciesChoices["lineage"].ValueKind);

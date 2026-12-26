@@ -45,16 +45,23 @@ public static class CharacterEvaluator
         }
 
         var (@class, level) = CheckClasses(errors, build.Classes, ruleset);
+        if (@class is not null)
+        {
+            HitPoints.Check(build.Classes[0].Levels, @class, "classes[0].levels", errors);
+        }
+
         var choices = ChoiceResolver.Resolve(build, ruleset, species, background, @class, level, baseScores, errors);
         if (state is not null)
         {
             CheckReferences(errors, "state.inventory", [.. state.Inventory.Select(l => l.Item)], ruleset.Items, "item", suffix: ".item");
         }
 
+        var equipment = Equipment.Read(state, ruleset, errors);
+
         // La fiche demande une espèce, un historique, une classe valide et les six valeurs de base.
         var sheet = species is null || background is null || @class is null || baseScores is null
             ? null
-            : ComputeSheet(@class, level, baseScores, choices);
+            : SheetBuilder.Build(species, @class, build.Classes[0], baseScores, choices, state, equipment, ruleset);
 
         // Dans l'ordre des champs du build, qui est celui de l'assistant de création (tri stable : à l'intérieur
         // d'un champ, l'ordre de validation est gardé).
@@ -69,38 +76,6 @@ public static class CharacterEvaluator
         var field = path.Split('.', '[')[0];
         var rank = Array.IndexOf(_fieldOrder, field);
         return rank < 0 ? _fieldOrder.Length : rank;
-    }
-
-    private static CharacterSheet ComputeSheet(
-        ClassDefinition @class,
-        int level,
-        IReadOnlyDictionary<Ability, int> baseScores,
-        CharacterChoices choices)
-    {
-        var features = choices.Features.Select(f => f.Feature).ToList();
-        var scores = AbilityScores.Compute(baseScores, choices.Increases, features.SelectMany(f => f.Effects).OfType<ModifierEffect>());
-        var proficiencyBonus = ProficiencyBonus(level);
-
-        // Jets de sauvegarde maîtrisés : ceux de la classe (la première, en multiclassage), plus les effets.
-        var savingThrows = @class.SavingThrows.ToHashSet();
-        foreach (var effect in features.SelectMany(f => f.Effects).OfType<ProficiencyEffect>().Where(e => e.Kind == ProficiencyKind.SavingThrow))
-        {
-            savingThrows.Add(AbilityCodes.Parse(effect.Slug));
-        }
-
-        return new CharacterSheet
-        {
-            Level = level,
-            ProficiencyBonus = proficiencyBonus,
-            Abilities = scores.ToDictionary(
-                pair => pair.Key,
-                pair =>
-                {
-                    var modifier = AbilityScores.Modifier(pair.Value);
-                    var proficient = savingThrows.Contains(pair.Key);
-                    return new AbilitySheet(pair.Value, modifier, modifier + (proficient ? proficiencyBonus : 0), proficient);
-                }),
-        };
     }
 
     /// <summary>+2 aux niveaux 1 à 4, puis +1 tous les 4 niveaux : +6 aux niveaux 17 à 20.</summary>

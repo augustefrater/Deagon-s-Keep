@@ -18,6 +18,27 @@ internal sealed class CharacterChoices
 
     /// <summary>Traits, aptitudes, options et bénéfices de dons, avec ce qui les donne (slug de l'espèce, de la classe…).</summary>
     public List<GrantedFeature> Features { get; } = [];
+
+    // Les maîtrises acquises, quelle qu'en soit la source (données sans choix, effets, choix). Le resolver s'en
+    // sert pour refuser une maîtrise déjà acquise ; la fiche les affiche.
+
+    public HashSet<string> Skills { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Compétences avec Expertise : le bonus de maîtrise compte double.</summary>
+    public HashSet<string> Expertise { get; } = new(StringComparer.Ordinal);
+
+    public HashSet<string> Tools { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Le Commun est connu de tout personnage (règle de création du SRD 5.2.1).</summary>
+    public HashSet<string> Languages { get; } = new(StringComparer.Ordinal) { "common" };
+
+    /// <summary>« light », « medium », « heavy », « shield ».</summary>
+    public HashSet<string> Armor { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>« simple », « martial », ou une arme précise (« rapier »).</summary>
+    public HashSet<string> Weapons { get; } = new(StringComparer.Ordinal);
+
+    public HashSet<string> WeaponMasteries { get; } = new(StringComparer.Ordinal);
 }
 
 internal sealed record ResolvedChoice(string Path, string Source, ChoiceDefinition Definition, IReadOnlyList<string> Slugs);

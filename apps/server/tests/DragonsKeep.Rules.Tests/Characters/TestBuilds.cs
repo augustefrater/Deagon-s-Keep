@@ -63,6 +63,15 @@ internal static class TestBuilds
         return build with { Classes = [@class with { Levels = levels }] };
     }
 
+    /// <summary>Remplace les points de vie d'un niveau de classe (1 pour le premier).</summary>
+    public static CharacterBuild WithHitPoints(this CharacterBuild build, int level, HitPointsBuild hitPoints)
+    {
+        var @class = build.Classes[0];
+        var levels = @class.Levels.ToList();
+        levels[level - 1] = levels[level - 1] with { HitPoints = hitPoints };
+        return build with { Classes = [@class with { Levels = levels }] };
+    }
+
     /// <summary>Une copie des choix où une valeur est remplacée ; null la retire. Les autres choix sont gardés.</summary>
     public static Dictionary<string, JsonElement> With(this IReadOnlyDictionary<string, JsonElement> choices, string key, object? value)
     {
