@@ -13,6 +13,7 @@
     }
   },
   "magic-initiate": {
+    "repeatChoiceKey": "spellList",
     "choices": [
       {
         "key": "spellList",

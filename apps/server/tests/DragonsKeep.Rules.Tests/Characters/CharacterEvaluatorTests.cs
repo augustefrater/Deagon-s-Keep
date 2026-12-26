@@ -11,13 +11,16 @@ public sealed class CharacterEvaluatorTests
     {
         var errors = Evaluate(new CharacterBuild());
 
-        Assert.Equal(["species", "background", "abilityScores", "classes"], errors.Select(e => e.Path));
+        Assert.Equal(["species", "background", "languages", "abilityScores", "classes"], errors.Select(e => e.Path));
         Assert.All(errors, e => Assert.Equal(CharacterErrorCodes.ChoiceMissing, e.Code));
         Assert.Equal(9, errors[0].Options!.Count);
         Assert.Equal(["acolyte", "criminal", "sage", "soldier"], errors[1].Options);
-        Assert.Null(errors[2].Options);
-        Assert.Contains("bard", errors[3].Options!);
-        Assert.Equal(12, errors[3].Options!.Count);
+        // Les langues standard, sauf le commun que tout personnage connaît déjà.
+        Assert.Equal(9, errors[2].Options!.Count);
+        Assert.DoesNotContain("common", errors[2].Options!);
+        Assert.Null(errors[3].Options);
+        Assert.Contains("bard", errors[4].Options!);
+        Assert.Equal(12, errors[4].Options!.Count);
     }
 
     [Fact]
@@ -46,12 +49,11 @@ public sealed class CharacterEvaluatorTests
             Inventory = [new InventoryLine { Id = Guid.CreateVersion7(), Item = "lightsaber", Quantity = 1 }],
         };
 
-        var errors = Evaluate(build, state);
+        var errors = Evaluate(build, state).Where(e => e.Code == CharacterErrorCodes.UnknownReference).ToList();
 
         Assert.Equal(
             ["species", "languages[1]", "classes[0].spellbook[1]", "state.inventory[0].item"],
             errors.Select(e => e.Path));
-        Assert.All(errors, e => Assert.Equal(CharacterErrorCodes.UnknownReference, e.Code));
         Assert.Contains("'klingon'", errors[1].Message, StringComparison.Ordinal);
     }
 

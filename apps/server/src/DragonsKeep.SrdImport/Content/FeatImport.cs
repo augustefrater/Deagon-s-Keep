@@ -78,6 +78,7 @@ internal static partial class FeatImport
             Prerequisite = ParsePrerequisite(source.Prerequisite, context),
             // La source marque un don répétable par un bénéfice « Repeatable » (gardé pour l'affichage).
             Repeatable = benefits.Any(b => b.Slug == "repeatable"),
+            RepeatChoiceKey = complement.RepeatChoiceKey,
             Choices = complement.Choices,
             Benefits = benefits,
         };
@@ -141,6 +142,8 @@ internal static partial class FeatImport
     private sealed record FeatComplement
     {
         public IReadOnlyList<ChoiceDefinition> Choices { get; init; } = [];
+
+        public string? RepeatChoiceKey { get; init; }
 
         /// <summary>Effets et sorts des bénéfices, par slug de bénéfice.</summary>
         public IReadOnlyDictionary<string, FeatureComplement> Benefits { get; init; } = new Dictionary<string, FeatureComplement>();

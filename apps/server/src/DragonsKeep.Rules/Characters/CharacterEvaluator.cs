@@ -31,11 +31,8 @@ public static class CharacterEvaluator
             return new CharacterEvaluation(null, errors);
         }
 
-        // Dans l'ordre des champs du build, qui est celui de l'assistant de création.
         var species = Require(errors, "species", build.Species, ruleset.Species, "a species");
         var background = Require(errors, "background", build.Background, ruleset.Backgrounds, "a background");
-        var backgroundBonuses = background is null ? null : ReadBackgroundBonuses(errors, build, background);
-        CheckReferences(errors, "languages", build.Languages, ruleset.Languages, "language");
 
         IReadOnlyDictionary<Ability, int>? baseScores = null;
         if (build.AbilityScores is null)
@@ -48,6 +45,7 @@ public static class CharacterEvaluator
         }
 
         var (@class, level) = CheckClasses(errors, build.Classes, ruleset);
+        var choices = ChoiceResolver.Resolve(build, ruleset, species, background, @class, level, baseScores, errors);
         if (state is not null)
         {
             CheckReferences(errors, "state.inventory", [.. state.Inventory.Select(l => l.Item)], ruleset.Items, "item", suffix: ".item");
@@ -56,19 +54,31 @@ public static class CharacterEvaluator
         // La fiche demande une espèce, un historique, une classe valide et les six valeurs de base.
         var sheet = species is null || background is null || @class is null || baseScores is null
             ? null
-            : ComputeSheet(species, @class, level, baseScores, backgroundBonuses);
-        return new CharacterEvaluation(sheet, errors);
+            : ComputeSheet(@class, level, baseScores, choices);
+
+        // Dans l'ordre des champs du build, qui est celui de l'assistant de création (tri stable : à l'intérieur
+        // d'un champ, l'ordre de validation est gardé).
+        return new CharacterEvaluation(sheet, [.. errors.OrderBy(e => FieldRank(e.Path))]);
+    }
+
+    private static readonly string[] _fieldOrder =
+        ["schemaVersion", "species", "speciesChoices", "background", "backgroundChoices", "languages", "abilityScores", "classes", "state"];
+
+    private static int FieldRank(string path)
+    {
+        var field = path.Split('.', '[')[0];
+        var rank = Array.IndexOf(_fieldOrder, field);
+        return rank < 0 ? _fieldOrder.Length : rank;
     }
 
     private static CharacterSheet ComputeSheet(
-        SpeciesDefinition species,
         ClassDefinition @class,
         int level,
         IReadOnlyDictionary<Ability, int> baseScores,
-        IReadOnlyDictionary<Ability, int>? backgroundBonuses)
+        CharacterChoices choices)
     {
-        var features = GrantedFeatures.Of(species, @class, level).ToList();
-        var scores = AbilityScores.Compute(baseScores, backgroundBonuses, features.SelectMany(f => f.Effects).OfType<ModifierEffect>());
+        var features = choices.Features.Select(f => f.Feature).ToList();
+        var scores = AbilityScores.Compute(baseScores, choices.Increases, features.SelectMany(f => f.Effects).OfType<ModifierEffect>());
         var proficiencyBonus = ProficiencyBonus(level);
 
         // Jets de sauvegarde maîtrisés : ceux de la classe (la première, en multiclassage), plus les effets.
@@ -95,26 +105,6 @@ public static class CharacterEvaluator
 
     /// <summary>+2 aux niveaux 1 à 4, puis +1 tous les 4 niveaux : +6 aux niveaux 17 à 20.</summary>
     public static int ProficiencyBonus(int level) => 2 + ((level - 1) / 4);
-
-    /// <summary>Les bonus de l'historique : son choix d'augmentation de caractéristiques (abilityBonuses).</summary>
-    private static Dictionary<Ability, int>? ReadBackgroundBonuses(List<CharacterError> errors, CharacterBuild build, BackgroundDefinition background)
-    {
-        Dictionary<Ability, int>? bonuses = null;
-        foreach (var choice in background.Choices.Where(c => c.Kind == ChoiceKind.AbilityScoreIncrease))
-        {
-            var value = build.BackgroundChoices.TryGetValue(choice.Key, out var element) ? element : (System.Text.Json.JsonElement?)null;
-            if (AbilityIncreases.Read(choice, value, $"backgroundChoices.{choice.Key}", errors) is { } increases)
-            {
-                bonuses ??= [];
-                foreach (var (ability, points) in increases)
-                {
-                    bonuses[ability] = bonuses.GetValueOrDefault(ability) + points;
-                }
-            }
-        }
-
-        return bonuses;
-    }
 
     /// <summary>La classe et le niveau, ou (null, 0) si la structure des classes ne permet pas de calculer la fiche.</summary>
     private static (ClassDefinition? Class, int Level) CheckClasses(List<CharacterError> errors, IReadOnlyList<ClassBuild> classes, Ruleset ruleset)

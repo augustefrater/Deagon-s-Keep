@@ -96,6 +96,10 @@ internal sealed class ReferenceCheck
         var context = $"feats.json, {feat.Slug}";
         CheckFeatures(feat.Benefits, context);
         CheckChoices(feat.Choices, context);
+        if (feat.RepeatChoiceKey is { } key && (!feat.Repeatable || feat.Choices.All(c => c.Key != key)))
+        {
+            throw new InvalidDataException($"{context} : repeatChoiceKey « {key} » demande un don répétable qui a ce choix.");
+        }
     }
 
     public void Check(ClassDefinition definition)

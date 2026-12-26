@@ -3,9 +3,9 @@ using DragonsKeep.Rules.Definitions;
 namespace DragonsKeep.Rules.Characters;
 
 /// <summary>
-/// Les caractéristiques : valeurs de base (méthode de génération), puis bonus de l'historique (plafond 20),
-/// puis effets des capacités, avec leur propre plafond (Champion primitif : jusqu'à 25).
-/// Les dons (amélioration de caractéristiques, faveurs épiques) s'y ajouteront avec la validation des dons.
+/// Les caractéristiques : valeurs de base (méthode de génération), puis augmentations dans l'ordre (historique,
+/// puis dons par niveau, chacune avec son plafond : 20, ou 30 pour une faveur épique), puis effets des capacités,
+/// avec leur propre plafond (Champion primitif : jusqu'à 25).
 /// </summary>
 internal static class AbilityScores
 {
@@ -75,17 +75,22 @@ internal static class AbilityScores
     }
 
     /// <summary>
-    /// Les valeurs finales. Les bonus de l'historique ne dépassent jamais 20 avec une base valide (15 + 2 au plus,
-    /// ou 18 + 2 tiré) : le plafond ne s'applique qu'aux bases hors règles d'un brouillon.
+    /// Les valeurs finales. Une augmentation au-delà de son plafond est refusée à la validation du choix :
+    /// le plafond appliqué ici ne joue que pour les bases hors règles d'un brouillon.
     /// </summary>
     public static Dictionary<Ability, int> Compute(
         IReadOnlyDictionary<Ability, int> baseScores,
-        IReadOnlyDictionary<Ability, int>? backgroundBonuses,
+        IEnumerable<AbilityIncrease> increases,
         IEnumerable<ModifierEffect> effects)
     {
-        var scores = baseScores.ToDictionary(
-            pair => pair.Key,
-            pair => Math.Min(Maximum, pair.Value + (backgroundBonuses?.GetValueOrDefault(pair.Key) ?? 0)));
+        var scores = baseScores.ToDictionary(pair => pair.Key, pair => pair.Value);
+        foreach (var increase in increases)
+        {
+            foreach (var (ability, points) in increase.Points)
+            {
+                scores[ability] = Math.Min(increase.Maximum, scores[ability] + points);
+            }
+        }
 
         foreach (var effect in effects)
         {

@@ -11,6 +11,12 @@ public sealed record FeatDefinition : RulesDefinition
     /// <summary>Pris plusieurs fois (Initié à la magie : une liste de sorts différente à chaque fois).</summary>
     public bool Repeatable { get; init; }
 
+    /// <summary>
+    /// Clé du choix qui doit changer à chaque prise d'un don répétable : spellList pour Initié à la magie
+    /// (« une liste de sorts différente à chaque fois »). Absent : le don se reprend avec les mêmes choix.
+    /// </summary>
+    public string? RepeatChoiceKey { get; init; }
+
     /// <summary>Choix du don : augmentation de caractéristiques, liste et sorts d'Initié à la magie…</summary>
     public IReadOnlyList<ChoiceDefinition> Choices { get; init; } = [];
 

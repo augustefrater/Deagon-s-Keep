@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DragonsKeep.Rules.Characters;
 using DragonsKeep.Rules.Definitions;
 using static DragonsKeep.Rules.Tests.Characters.TestBuilds;
@@ -128,10 +129,7 @@ public sealed class AbilityScoresTests
     {
         var build = HumanFighter() with
         {
-            BackgroundChoices = new Dictionary<string, System.Text.Json.JsonElement>
-            {
-                ["abilityBonuses"] = System.Text.Json.JsonDocument.Parse(bonuses).RootElement,
-            },
+            BackgroundChoices = HumanFighter().BackgroundChoices.With("abilityBonuses", JsonDocument.Parse(bonuses).RootElement),
         };
 
         var errors = Evaluate(build).Errors;
@@ -151,7 +149,7 @@ public sealed class AbilityScoresTests
     [Fact]
     public void BackgroundBonuses_Missing_OfferTheBackgroundAbilities()
     {
-        var error = Assert.Single(Evaluate(HumanFighter() with { BackgroundChoices = new Dictionary<string, System.Text.Json.JsonElement>() }).Errors);
+        var error = Assert.Single(Evaluate(HumanFighter() with { BackgroundChoices = HumanFighter().BackgroundChoices.With("abilityBonuses", null) }).Errors);
 
         Assert.Equal(("backgroundChoices.abilityBonuses", CharacterErrorCodes.ChoiceMissing), (error.Path, error.Code));
         Assert.Equal(["str", "dex", "con"], error.Options);
