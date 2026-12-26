@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Les règles internes du moteur (modificateur, coûts de l'achat de points…) se testent directement. -->
+    <InternalsVisibleTo Include="DragonsKeep.Rules.Tests" />
+  </ItemGroup>
+
 </Project>

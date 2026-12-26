@@ -13,6 +13,12 @@ public static class CharacterErrorCodes
     /// <summary>Un choix n'est pas fait, ou pas assez d'éléments sont choisis.</summary>
     public const string ChoiceMissing = "choice_missing";
 
+    /// <summary>Un choix est fait, mais sa valeur n'est pas permise (option hors liste, trop de points, mauvaise forme).</summary>
+    public const string ChoiceInvalid = "choice_invalid";
+
+    /// <summary>Les valeurs de base ne respectent pas la méthode choisie (tableau standard, achat de points, tirage).</summary>
+    public const string InvalidAbilityScores = "invalid_ability_scores";
+
     /// <summary>Un slug cité n'existe pas dans la version des règles du personnage.</summary>
     public const string UnknownReference = "unknown_reference";
 

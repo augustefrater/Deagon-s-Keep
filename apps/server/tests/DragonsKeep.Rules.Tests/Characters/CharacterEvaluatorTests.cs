@@ -35,7 +35,8 @@ public sealed class CharacterEvaluatorTests
         {
             Species = "elff",
             Background = "acolyte",
-            AbilityScores = new AbilityScoresBuild { Method = AbilityScoreMethod.StandardArray },
+            BackgroundChoices = TestBuilds.Choices(("abilityBonuses", new { wis = 2, @int = 1 })),
+            AbilityScores = TestBuilds.HumanFighter().AbilityScores,
             Languages = ["elvish", "klingon"],
             Classes = [new ClassBuild { Class = "wizard", Spellbook = ["magic-missile", "fireballl"], Levels = [Level(1)] }],
         };
@@ -101,20 +102,10 @@ public sealed class CharacterEvaluatorTests
         Assert.Equal(("schemaVersion", CharacterErrorCodes.UnsupportedSchemaVersion), (error.Path, error.Code));
     }
 
-    private static CharacterBuild Complete() => new()
-    {
-        Species = "human",
-        Background = "soldier",
-        AbilityScores = new AbilityScoresBuild { Method = AbilityScoreMethod.StandardArray },
-        Classes = [new ClassBuild { Class = "fighter", Levels = [Level(1)] }],
-    };
+    private static CharacterBuild Complete() => TestBuilds.HumanFighter();
 
-    private static ClassLevelBuild Level(int level) => new()
-    {
-        Level = level,
-        HitPoints = new HitPointsBuild { Method = level == 1 ? HitPointsMethod.Max : HitPointsMethod.Average },
-    };
+    private static ClassLevelBuild Level(int level) => TestBuilds.Level(level);
 
     private static IReadOnlyList<CharacterError> Evaluate(CharacterBuild build, CharacterState? state = null) =>
-        CharacterEvaluator.Evaluate(build, state, SrdRuleset.Value).Errors;
+        TestBuilds.Evaluate(build, state).Errors;
 }
