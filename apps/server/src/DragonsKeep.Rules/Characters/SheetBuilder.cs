@@ -5,7 +5,7 @@ namespace DragonsKeep.Rules.Characters;
 /// <summary>
 /// Assemble la fiche à partir des choix validés, des effets des capacités accordées et de l'état (PV courants,
 /// équipement). Les règles de calcul vivent dans <see cref="AbilityScores"/>, <see cref="HitPoints"/> et
-/// <see cref="ArmorClass"/> ; ici, seulement leur assemblage et les valeurs d'une ligne.
+/// <see cref="ArmorClass"/> et <see cref="Spellcasting"/> ; ici, seulement leur assemblage et les valeurs d'une ligne.
 /// </summary>
 internal static class SheetBuilder
 {
@@ -69,11 +69,16 @@ internal static class SheetBuilder
             HitPointDice = new HitPointDiceSheet(@class.HitDie, level, state?.HitPointDiceUsed),
             Proficiencies = new ProficienciesSheet(Sorted(choices.Armor), Sorted(choices.Weapons), Sorted(choices.Tools), Sorted(choices.Languages)),
             WeaponMasteries = Sorted(choices.WeaponMasteries),
+            Spellcasting = Spellcasting.Sources(@class, classBuild, species, choices, modifiers, proficiencyBonus, ruleset),
+            SpellSlots = Spellcasting.Slots(@class, level, state),
             Feats = [.. choices.Feats.Select(taken => new FeatSheet(taken.Feat.Slug, taken.Feat.Name, taken.Source))],
-            Features = [.. choices.Features.Select(granted => new FeatureSheet(granted.Feature.Slug, granted.Feature.Name, granted.Source, granted.Feature.Effects.Count > 0))],
+            Features = [.. choices.Features.Select(granted => new FeatureSheet(granted.Feature.Slug, granted.Feature.Name, granted.Source, Applied(granted.Feature)))],
             Conditions = state?.Conditions,
         };
     }
+
+    /// <summary>Une capacité est appliquée si le moteur connaît ce qu'elle fait : des effets, ou des sorts accordés.</summary>
+    private static bool Applied(FeatureDefinition feature) => feature.Effects.Count > 0 || feature.Spells.Count > 0;
 
     private static SkillSheet Skill(SkillDefinition skill, int abilityModifier, CharacterChoices choices, int proficiencyBonus)
     {

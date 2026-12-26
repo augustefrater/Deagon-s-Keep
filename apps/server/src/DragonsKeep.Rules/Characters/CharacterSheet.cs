@@ -4,7 +4,6 @@ namespace DragonsKeep.Rules.Characters;
 
 /// <summary>
 /// La fiche calculée par le moteur, jamais stockée : recalculée à chaque lecture depuis le build et l'état.
-/// L'incantation (sources, DD, emplacements) s'ajoute à la fonctionnalité suivante.
 /// </summary>
 public sealed record CharacterSheet
 {
@@ -39,6 +38,12 @@ public sealed record CharacterSheet
 
     public required IReadOnlyList<string> WeaponMasteries { get; init; }
 
+    /// <summary>Une entrée par source d'incantation ; la classe d'abord, si elle lance des sorts.</summary>
+    public required IReadOnlyList<SpellcastingSheet> Spellcasting { get; init; }
+
+    /// <summary>Les emplacements de la classe uniquement (un don ou une lignée donne un lancer gratuit, pas un emplacement).</summary>
+    public required IReadOnlyList<SpellSlotSheet> SpellSlots { get; init; }
+
     public required IReadOnlyList<FeatSheet> Feats { get; init; }
 
     public required IReadOnlyList<FeatureSheet> Features { get; init; }
@@ -64,8 +69,17 @@ public sealed record ProficienciesSheet(
     IReadOnlyList<string> Tools,
     IReadOnlyList<string> Languages);
 
+/// <summary>
+/// Source : la classe, la lignée ou le don. Cantrips et Spells : choisis, préparés et accordés (toujours préparés).
+/// SaveDc = 8 + bonus de maîtrise + modificateur ; AttackBonus = bonus de maîtrise + modificateur.
+/// </summary>
+public sealed record SpellcastingSheet(string Source, Ability Ability, int SaveDc, int AttackBonus, IReadOnlyList<string> Cantrips, IReadOnlyList<string> Spells);
+
+/// <summary>Level : niveau de sort. Used : depuis l'état, null pour un brouillon.</summary>
+public sealed record SpellSlotSheet(int Level, int Max, int? Used);
+
 /// <summary>Source : ce qui a donné le don (« human », « acolyte », « fighter »…).</summary>
 public sealed record FeatSheet(string Slug, string Name, string Source);
 
-/// <summary>Applied : le moteur applique ses effets ; sinon la capacité est seulement affichée (son texte).</summary>
+/// <summary>Applied : le moteur applique ses effets ou ses sorts ; sinon la capacité est seulement affichée (son texte).</summary>
 public sealed record FeatureSheet(string Slug, string Name, string Source, bool Applied);

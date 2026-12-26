@@ -48,6 +48,7 @@ public static class CharacterEvaluator
         if (@class is not null)
         {
             HitPoints.Check(build.Classes[0].Levels, @class, "classes[0].levels", errors);
+            SpellChoices.Check(build.Classes[0], @class, level, "classes[0]", ruleset, errors);
         }
 
         var choices = ChoiceResolver.Resolve(build, ruleset, species, background, @class, level, baseScores, errors);

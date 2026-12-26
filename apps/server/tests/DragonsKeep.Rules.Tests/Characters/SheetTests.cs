@@ -99,7 +99,7 @@ public sealed class SheetTests
     public void BarbarianUnarmoredDefense_AddsConstitution_AndKeepsTheShield()
     {
         // 10 + Dex 1 + Con 2 = 13 ; le barbare garde ce bénéfice avec un bouclier : 15.
-        var barbarian = WithClass(HumanFighter(), "barbarian", Choices(("skills", Slugs("perception", "survival")), ("weaponMasteries", Slugs("greataxe", "handaxe"))));
+        var barbarian = HumanFighter().WithClass("barbarian", Choices(("skills", Slugs("perception", "survival")), ("weaponMasteries", Slugs("greataxe", "handaxe"))));
 
         Assert.Empty(Evaluate(barbarian).Errors);
         Assert.Equal(13, Sheet(barbarian).ArmorClass);
@@ -111,7 +111,7 @@ public sealed class SheetTests
     public void MonkUnarmoredDefense_AddsWisdom_ButNotWithAShield()
     {
         // 10 + Dex 1 + Sag 1 = 12. Avec un bouclier, le moine perd ce bénéfice : 10 + Dex 1 + bouclier 2 = 13.
-        var monk = WithClass(HumanFighter(), "monk", Choices(("skills", Slugs("acrobatics", "history")), ("tools", "cooks-utensils")));
+        var monk = HumanFighter().WithClass("monk", Choices(("skills", Slugs("acrobatics", "history")), ("tools", "cooks-utensils")));
 
         Assert.Empty(Evaluate(monk).Errors);
         Assert.Equal(12, Sheet(monk).ArmorClass);
@@ -203,9 +203,6 @@ public sealed class SheetTests
     private static CharacterSheet Sheet(CharacterBuild build, CharacterState? state = null) => Evaluate(build, state).Sheet!;
 
     private static SkillSheet Skill(CharacterSheet sheet, string slug) => sheet.Skills.Single(s => s.Slug == slug);
-
-    private static CharacterBuild WithClass(CharacterBuild build, string @class, Dictionary<string, System.Text.Json.JsonElement> choices) =>
-        build with { Classes = [new ClassBuild { Class = @class, Levels = [Level(1) with { Choices = choices }] }] };
 
     /// <summary>Un état de jeu dont l'inventaire contient ces objets, portés ou non.</summary>
     private static CharacterState State(params (string Item, bool Equipped)[] items) => new()

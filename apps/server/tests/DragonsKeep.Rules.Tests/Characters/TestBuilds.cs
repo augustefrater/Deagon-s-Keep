@@ -54,6 +54,14 @@ internal static class TestBuilds
         return build with { Classes = [@class with { Levels = [.. @class.Levels, .. added] }] };
     }
 
+    /// <summary>Remplace la classe par une autre, au niveau 1, avec ces choix.</summary>
+    public static CharacterBuild WithClass(this CharacterBuild build, string @class, Dictionary<string, JsonElement> choices) =>
+        build with { Classes = [new ClassBuild { Class = @class, Levels = [Level(1) with { Choices = choices }] }] };
+
+    /// <summary>Remplace les sorts préparés et le grimoire de la classe.</summary>
+    public static CharacterBuild WithSpells(this CharacterBuild build, IReadOnlyList<string> prepared, IReadOnlyList<string>? spellbook) =>
+        build with { Classes = [build.Classes[0] with { PreparedSpells = prepared, Spellbook = spellbook }] };
+
     /// <summary>Remplace un choix d'un niveau de classe (1 pour le premier) ; null le retire.</summary>
     public static CharacterBuild WithLevelChoice(this CharacterBuild build, int level, string key, object? value)
     {
