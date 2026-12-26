@@ -4,6 +4,7 @@ using DragonsKeep.Api.Account;
 using DragonsKeep.Api.Auth;
 using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.OpenApi;
+using DragonsKeep.Api.Rules;
 using DragonsKeep.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -80,5 +81,6 @@ app.MapAuthEndpoints();
 app.MapAccountEndpoints();
 app.MapCampaignEndpoints();
 app.MapCampaignInviteEndpoints();
+app.MapRulesEndpoints();
 
 await app.RunAsync();
