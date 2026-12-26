@@ -727,6 +727,7 @@
     }
   },
   "fighter": {
+    "savingThrows": ["str", "con"],
     "proficiencies": [
       {
         "kind": "weapon",
@@ -871,6 +872,7 @@
     }
   },
   "monk": {
+    "savingThrows": ["str", "dex"],
     "proficiencies": [
       {
         "kind": "weapon",

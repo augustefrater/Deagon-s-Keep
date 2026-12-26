@@ -89,7 +89,7 @@ internal static partial class ClassImport
             Slug = slug,
             Name = source.Fields.Name,
             HitDie = ParseHitDie(source.Fields.HitDice, context),
-            SavingThrows = [.. source.Fields.SavingThrows.Select(AbilityCodes.Parse)],
+            SavingThrows = SavingThrows(source.Fields.SavingThrows, complement.SavingThrows, context),
             Proficiencies = complement.Proficiencies,
             Spellcasting = complement.Spellcasting,
             Levels = levels,
@@ -197,6 +197,24 @@ internal static partial class ClassImport
     }
 
     /// <summary>« D8 » → 8.</summary>
+    /// <summary>
+    /// Les jets de sauvegarde de la source, sauf correction du complément. Open5e se trompe pour le guerrier
+    /// (« dex, str ») et le moine (« dex, wis ») : le PDF 5.2.1 dit Force et Constitution, Force et Dextérité.
+    /// Une correction devenue identique à la source fait échouer l'import : elle n'a plus lieu d'être.
+    /// </summary>
+    private static List<Ability> SavingThrows(IReadOnlyList<string> source, IReadOnlyList<Ability>? correction, string context)
+    {
+        var fromSource = source.Select(AbilityCodes.Parse).ToList();
+        if (correction is null)
+        {
+            return fromSource;
+        }
+
+        return correction.Order().SequenceEqual(fromSource.Order())
+            ? throw new InvalidDataException($"{context} : la correction savingThrows est identique à la source, retire-la du complément.")
+            : [.. correction];
+    }
+
     private static int ParseHitDie(string? text, string context)
     {
         var match = HitDiePattern().Match(text ?? "");
@@ -326,6 +344,9 @@ internal static partial class ClassImport
 
     private sealed record ClassComplement : FeaturesComplement
     {
+        /// <summary>Correction des jets de sauvegarde de la source, quand elle contredit le PDF 5.2.1.</summary>
+        public IReadOnlyList<Ability>? SavingThrows { get; init; }
+
         /// <summary>Maîtrises d'armures, d'armes et d'outils données sans choix (texte « Core Traits » de la source).</summary>
         public IReadOnlyList<ProficiencyEffect> Proficiencies { get; init; } = [];
 
