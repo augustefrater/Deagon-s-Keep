@@ -20,6 +20,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DragonsKeep.Rules\DragonsKeep.Rules.csproj" />
+    <!-- Les tests lisent le vrai contenu du SRD (data/) avec l'importeur, sans base de données.
+         Le moteur, lui, ne référence pas l'importeur : ArchitectureTests le vérifie. -->
+    <ProjectReference Include="..\..\src\DragonsKeep.SrdImport\DragonsKeep.SrdImport.csproj" />
   </ItemGroup>
 
 </Project>
