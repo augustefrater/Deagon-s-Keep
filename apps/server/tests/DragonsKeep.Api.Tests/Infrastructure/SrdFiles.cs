@@ -5,24 +5,8 @@ namespace DragonsKeep.Api.Tests.Infrastructure;
 /// <summary>Le snapshot et les compléments du dépôt, et des copies modifiables pour les tests d'import.</summary>
 internal static class SrdFiles
 {
-    public const string SnapshotName = "open5e-srd-2024-50dbe59";
-
     /// <summary>Les vrais fichiers de data/, retrouvés en remontant depuis le dossier de sortie des tests.</summary>
-    public static SrdImportSource Repository { get; } = FindRepository();
-
-    private static SrdImportSource FindRepository()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            var data = Path.Combine(directory.FullName, "data");
-            if (Directory.Exists(Path.Combine(data, "srd", SnapshotName)))
-            {
-                return new SrdImportSource(Path.Combine(data, "srd", SnapshotName), Path.Combine(data, "effects"));
-            }
-        }
-
-        throw new DirectoryNotFoundException($"data/srd/{SnapshotName} introuvable au-dessus de {AppContext.BaseDirectory}.");
-    }
+    public static SrdImportSource Repository { get; } = SrdImportSource.FindInRepository(AppContext.BaseDirectory);
 }
 
 /// <summary>

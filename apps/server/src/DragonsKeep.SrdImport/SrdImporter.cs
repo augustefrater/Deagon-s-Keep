@@ -7,7 +7,33 @@ using Microsoft.EntityFrameworkCore;
 namespace DragonsKeep.SrdImport;
 
 /// <summary>Dossiers à importer : le snapshot de data/srd/ et les compléments de data/effects/.</summary>
-public sealed record SrdImportSource(string SnapshotDirectory, string EffectsDirectory);
+public sealed record SrdImportSource(string SnapshotDirectory, string EffectsDirectory)
+{
+    /// <summary>Le snapshot versionné dans data/srd/ (voir son SOURCE.md).</summary>
+    public const string SnapshotName = "open5e-srd-2024-50dbe59";
+
+    /// <summary>Le snapshot et les compléments d'un dossier data/ (celui du dépôt, ou /app/data dans l'image).</summary>
+    public static SrdImportSource FromDataDirectory(string dataDirectory) =>
+        new(Path.Combine(dataDirectory, "srd", SnapshotName), Path.Combine(dataDirectory, "effects"));
+
+    /// <summary>
+    /// Le dossier data/ du dépôt, cherché en remontant depuis startDirectory : l'importeur lancé depuis
+    /// apps/server et les tests lancés depuis leur dossier de sortie le retrouvent sans configuration.
+    /// </summary>
+    public static SrdImportSource FindInRepository(string startDirectory)
+    {
+        for (var directory = new DirectoryInfo(startDirectory); directory is not null; directory = directory.Parent)
+        {
+            var data = Path.Combine(directory.FullName, "data");
+            if (Directory.Exists(Path.Combine(data, "srd", SnapshotName)))
+            {
+                return FromDataDirectory(data);
+            }
+        }
+
+        throw new DirectoryNotFoundException($"data/srd/{SnapshotName} introuvable au-dessus de {startDirectory}.");
+    }
+}
 
 /// <param name="RulesetVersionId">La version importée, ou celle qui avait déjà ce contenu.</param>
 /// <param name="Created">false si ce contenu était déjà importé : rien n'a été écrit.</param>

@@ -24,7 +24,7 @@ public sealed class SrdImporterTests(ApiFactory factory)
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var version = await db.RulesetVersions.SingleAsync(v => v.Id == result.RulesetVersionId);
         Assert.Equal("srd-5.2.1", version.Source);
-        Assert.Equal(SrdFiles.SnapshotName, version.Snapshot);
+        Assert.Equal(SrdImportSource.SnapshotName, version.Snapshot);
         Assert.StartsWith("This work includes material from the System Reference Document 5.2.1", version.Attribution, StringComparison.Ordinal);
 
         // Nombres d'enregistrements du snapshot (Spell.json, Item.json, ConditionDescription.json, SkillDescription.json).

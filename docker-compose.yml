@@ -21,6 +21,19 @@ services:
       timeout: 5s
       retries: 10
 
+  # Service ponctuel : applique les migrations, importe le SRD s'il ne l'est pas déjà, puis s'arrête.
+  srd-import:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: srd-import
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Même chaîne que l'API (GSS Encryption Mode=Disable : voir le service api).
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+
   api:
     build:
       context: .
@@ -28,6 +41,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      # Une campagne créée prend la version courante des règles : l'API attend la fin de l'import.
+      srd-import:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       # GSS Encryption Mode=Disable : l'image chiseled n'a pas Kerberos (libgssapi), qu'on n'utilise pas ;
