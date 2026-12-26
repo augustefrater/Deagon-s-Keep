@@ -51,6 +51,9 @@ namespace DragonsKeep.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_campaigns");
 
+                    b.HasIndex("RulesetVersionId")
+                        .HasDatabaseName("ix_campaigns_ruleset_version_id");
+
                     b.ToTable("campaigns", "campaign");
                 });
 
@@ -798,6 +801,15 @@ namespace DragonsKeep.Infrastructure.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", "identity");
+                });
+
+            modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.Campaign", b =>
+                {
+                    b.HasOne("DragonsKeep.Infrastructure.Rules.RulesetVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RulesetVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_campaigns_ruleset_versions_ruleset_version_id");
                 });
 
             modelBuilder.Entity("DragonsKeep.Infrastructure.Campaigns.CampaignInvite", b =>

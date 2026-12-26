@@ -5,6 +5,8 @@ using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.Tests.Infrastructure;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
+using DragonsKeep.Infrastructure.Rules;
+using DragonsKeep.SrdImport;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,28 @@ public sealed class CampaignEndpointsTests(ApiFactory factory)
         var member = Assert.Single(campaign.Members);
         Assert.Equal("Test User", member.DisplayName);
         Assert.Equal(CampaignRole.Gm, member.Role);
+    }
+
+    [Fact]
+    public async Task Create_LinksCampaignToCurrentRulesetVersion()
+    {
+        // Le SRD est importé (ou l'était déjà) : il existe une version courante, mais d'autres tests de la
+        // collection ont pu en importer de plus récentes. La version attendue est donc relue en base.
+        await using (var importScope = factory.Services.CreateAsyncScope())
+        {
+            var importDb = importScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await new SrdImporter(importDb, TimeProvider.System).ImportAsync(SrdFiles.Repository);
+        }
+
+        var gm = await factory.CreateSignedInUserAsync();
+        var response = await gm.Client.PostAsJsonAsync("/api/campaigns", new { name = "Le Codex des Marées" });
+        var campaign = await response.Content.ReadFromJsonAsync<CampaignDetails>(ApiJson.Options);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var current = await db.RulesetVersions.CurrentIdAsync();
+        Assert.NotNull(current);
+        Assert.Equal(current, await db.Campaigns.Where(c => c.Id == campaign!.Id).Select(c => c.RulesetVersionId).SingleAsync());
     }
 
     [Fact]

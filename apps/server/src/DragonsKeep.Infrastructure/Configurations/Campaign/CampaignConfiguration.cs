@@ -1,3 +1,4 @@
+using DragonsKeep.Infrastructure.Rules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -18,5 +19,12 @@ internal sealed class CampaignConfiguration : IEntityTypeConfiguration<Campaigns
             .WithOne()
             .HasForeignKey(m => m.CampaignId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Une version des règles utilisée par une campagne ne peut pas être supprimée : la campagne
+        // perdrait le contenu de ses règles. Pas de navigation, la campagne ne charge jamais sa version.
+        builder.HasOne<RulesetVersion>()
+            .WithMany()
+            .HasForeignKey(c => c.RulesetVersionId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DragonsKeep.Api.Tests.Infrastructure;
 using DragonsKeep.Infrastructure;
+using DragonsKeep.Infrastructure.Campaigns;
 using DragonsKeep.Infrastructure.Rules;
 using DragonsKeep.Rules;
 using DragonsKeep.Rules.Definitions;
@@ -11,7 +12,7 @@ namespace DragonsKeep.Api.Tests;
 
 /// <summary>
 /// Le schéma rules sur un vrai PostgreSQL : une définition relue depuis le jsonb est celle qui a été écrite,
-/// et les contraintes de la migration AddRules tiennent. L'importeur (fonctionnalité suivante) s'appuie dessus.
+/// et les contraintes des migrations AddRules et LinkCampaignsToRulesets tiennent.
 /// </summary>
 [Collection(ApiCollectionDefinition.Name)]
 public sealed class RulesSchemaTests(ApiFactory factory)
@@ -110,6 +111,28 @@ public sealed class RulesSchemaTests(ApiFactory factory)
         await db.RulesetVersions.Where(v => v.Id == version).ExecuteDeleteAsync();
 
         Assert.False(await db.Conditions.AnyAsync(c => c.Id == id));
+    }
+
+    [Fact]
+    public async Task DeletingVersion_UsedByCampaign_IsRefused()
+    {
+        var version = await CreateVersionAsync();
+        await AddAsync(new Campaign { Name = "Test", RulesetVersionId = version });
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var exception = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+            () => db.RulesetVersions.Where(v => v.Id == version).ExecuteDeleteAsync());
+        // ON DELETE RESTRICT lève restrict_violation (23001), et non foreign_key_violation (23503, NO ACTION).
+        Assert.Equal(Npgsql.PostgresErrorCodes.RestrictViolation, exception.SqlState);
+    }
+
+    [Fact]
+    public async Task Campaign_WithUnknownVersion_IsRefused()
+    {
+        var exception = await Assert.ThrowsAsync<DbUpdateException>(
+            () => AddAsync(new Campaign { Name = "Test", RulesetVersionId = Guid.CreateVersion7() }));
+        Assert.Equal(Npgsql.PostgresErrorCodes.ForeignKeyViolation, Assert.IsType<Npgsql.PostgresException>(exception.InnerException).SqlState);
     }
 
     private static ConditionEntry Poisoned(Guid version) => new()

@@ -10,7 +10,11 @@ public sealed class Campaign : IHasTimestamps
 
     public required string Name { get; set; }
 
-    // TODO (étape import SRD) : clé étrangère vers rules.ruleset_versions, puis colonne NOT NULL.
+    /// <summary>
+    /// Version des règles de la campagne : la version courante à sa création (clé étrangère vers
+    /// rules.ruleset_versions). Nullable pour les campagnes de dev créées avant le premier import du SRD.
+    /// TODO : NOT NULL quand tous les environnements auront importé le SRD.
+    /// </summary>
     public Guid? RulesetVersionId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

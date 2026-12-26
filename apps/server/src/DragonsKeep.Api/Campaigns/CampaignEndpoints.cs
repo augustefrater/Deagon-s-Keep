@@ -2,6 +2,7 @@ using System.Security.Claims;
 using DragonsKeep.Api.Auth;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
+using DragonsKeep.Infrastructure.Rules;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -62,7 +63,8 @@ public static class CampaignEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Account not found.");
         }
 
-        var campaign = new Campaign { Name = name };
+        // La campagne garde la version courante des règles, même quand une version plus récente est importée.
+        var campaign = new Campaign { Name = name, RulesetVersionId = await db.RulesetVersions.CurrentIdAsync() };
         campaign.Members.Add(new CampaignMember { User = user, Role = CampaignRole.Gm });
         db.Campaigns.Add(campaign);
 
