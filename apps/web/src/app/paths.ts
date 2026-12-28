@@ -12,6 +12,7 @@ export const paths = {
   settings: () => '/parametres',
   faq: () => '/faq',
   contact: () => '/contact',
+  credits: () => '/credits',
   dashboard: (campaignId: string) => `/campagnes/${encodeURIComponent(campaignId)}`,
   dashboardSection: (campaignId: string, section: DashboardSection) =>
     `/campagnes/${encodeURIComponent(campaignId)}/${section}`,

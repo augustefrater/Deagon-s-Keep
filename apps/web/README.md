@@ -57,6 +57,13 @@ e2e/          tests Playwright
 Sens des dépendances : `app → pages → features → shared`. Une fonctionnalité n'importe pas
 une autre fonctionnalité ; ce qui est commun descend dans `shared/` ou dans un paquet.
 
+## Visuels
+
+Images dans `src/assets/art` (peintures) et `src/assets/maps` (cartes vues de dessus, au rapport
+largeur/hauteur de leur grille), icônes dans `src/shared/ui/icon-paths.ts`. N'ajoutez que des
+visuels libres de droits, et déclarez-les dans `src/features/credits/credits.ts` : la page
+`/credits` affiche les sources et les licences.
+
 ## Paquets partagés
 
 - `@dragons-keep/api-client` (`packages/api-client`) : client REST, contrat et synchronisation

@@ -7,8 +7,8 @@ import { roleLabels, systemLabels, type CampaignSummary } from './campaign-types
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 /**
- * Vignette de campagne (maquette : image carrée, nom dessous). En attendant les illustrations,
- * la vignette affiche l'initiale sur un fond décoratif. Toute la carte est un seul lien.
+ * Vignette de campagne (maquette : image carrée, nom dessous). Sans illustration, la vignette
+ * affiche l'initiale sur un fond décoratif. Toute la carte est un seul lien.
  */
 export function CampaignCard({ campaign }: { campaign: CampaignSummary }) {
   const target =
@@ -17,7 +17,11 @@ export function CampaignCard({ campaign }: { campaign: CampaignSummary }) {
   return (
     <Link to={target} className="dk-campaign-card">
       <span className="dk-campaign-card__cover" aria-hidden="true">
-        {campaign.name.replace(/^(L'|L’|La |Le |Les )/, '').charAt(0)}
+        {campaign.coverUrl ? (
+          <img src={campaign.coverUrl} alt="" width={480} height={480} loading="lazy" />
+        ) : (
+          campaign.name.replace(/^(L'|L’|La |Le |Les )/, '').charAt(0)
+        )}
       </span>
       <span className="dk-campaign-card__name">{campaign.name}</span>
       {/* Séparateurs lus dans le nom accessible du lien, invisibles à l'écran */}

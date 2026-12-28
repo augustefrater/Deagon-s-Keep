@@ -317,6 +317,28 @@ html[data-reduce-motion] *::after {
   outline: none;
 }
 
+.dk-app-footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--dk-space-4) var(--dk-space-6) var(--dk-space-6);
+}
+
+.dk-app-footer a {
+  padding: var(--dk-space-2) var(--dk-space-3);
+  border-radius: var(--dk-radius-sm);
+  background: var(--dk-color-bg-canvas);
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
+}
+
+/* Icône à la taille du texte voisin (tracés dans shared/ui/icon-paths.ts) */
+.dk-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentcolor;
+}
+
 .dk-table-main {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -548,6 +570,24 @@ html[data-reduce-motion] *::after {
   padding-block: var(--dk-space-8);
 }
 
+/* Peinture plein écran derrière la carte, assombrie. Aucun texte n'est posé dessus sans fond. */
+.dk-auth::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--dk-color-bg-canvas) 25%, transparent),
+      color-mix(in srgb, var(--dk-color-bg-canvas) 60%, transparent)
+    ),
+    url('../assets/art/island-of-the-dead.webp') center / cover no-repeat;
+}
+
+html[data-high-contrast] .dk-auth::before {
+  display: none;
+}
+
 .dk-auth__card {
   width: 100%;
   max-width: 28rem;
@@ -574,6 +614,9 @@ html[data-reduce-motion] *::after {
   justify-content: center;
   gap: var(--dk-space-3);
   margin: 0;
+  padding: var(--dk-space-3) var(--dk-space-6);
+  border-radius: var(--dk-radius-md);
+  background: var(--dk-color-bg-canvas);
   font-family: var(--dk-font-family-heading);
   font-size: var(--dk-font-size-lg);
 }
@@ -824,6 +867,18 @@ html[data-reduce-motion] *::after {
   font-size: 4rem;
   font-weight: var(--dk-font-weight-bold);
   transition: border-color var(--dk-motion-duration-fast) ease-out;
+  overflow: hidden;
+}
+
+.dk-campaign-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dk-motion-duration-normal) ease-out;
+}
+
+.dk-campaign-card:hover .dk-campaign-card__cover img {
+  transform: scale(1.05);
 }
 
 .dk-campaign-card:hover .dk-campaign-card__cover {
@@ -1030,7 +1085,7 @@ html[data-reduce-motion] *::after {
 
 .dk-current-map {
   display: grid;
-  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  grid-template-columns: minmax(10rem, 24rem) 1fr;
   gap: var(--dk-space-6);
   align-items: center;
   padding: var(--dk-space-6);
@@ -1054,7 +1109,7 @@ html[data-reduce-motion] *::after {
   font-size: var(--dk-font-size-lg);
 }
 
-/* Aperçu décoratif en attendant les vraies images de carte : un quadrillage */
+/* Aperçu décoratif de la carte ; un quadrillage la remplace quand elle n'a pas d'image */
 .dk-current-map__preview,
 .dk-list__thumb {
   aspect-ratio: 4 / 3;
@@ -1065,6 +1120,15 @@ html[data-reduce-motion] *::after {
     linear-gradient(var(--dk-color-bg-raised) 1px, transparent 1px),
     linear-gradient(90deg, var(--dk-color-bg-raised) 1px, transparent 1px);
   background-size: 1.25rem 1.25rem;
+  overflow: hidden;
+}
+
+.dk-current-map__preview img,
+.dk-list__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .dk-tiles {
@@ -1110,7 +1174,7 @@ html[data-reduce-motion] *::after {
   border-radius: var(--dk-radius-full);
   background: var(--dk-color-bg-header);
   color: var(--dk-color-brand-logo);
-  font-size: 2rem;
+  font-size: 2.75rem;
 }
 
 .dk-tile__title {
@@ -1144,7 +1208,7 @@ html[data-reduce-motion] *::after {
 }
 
 .dk-list__thumb {
-  width: 5rem;
+  width: 8rem;
   flex: none;
 }
 
@@ -1217,11 +1281,16 @@ html[data-reduce-motion] *::after {
   width: 4rem;
   height: 4rem;
   border-radius: var(--dk-radius-full);
-  background: var(--dk-color-text-secondary);
-  color: var(--dk-color-text-on-accent);
+  border: 3px solid var(--dk-color-accent-default);
+  background: var(--dk-color-bg-header);
+  color: var(--dk-color-text-primary);
   font-family: var(--dk-font-family-heading);
   font-size: var(--dk-font-size-xl);
   font-weight: var(--dk-font-weight-bold);
+}
+
+.dk-creature__avatar .dk-icon {
+  font-size: 2.5rem;
 }
 
 .dk-creature__name {
@@ -1341,8 +1410,16 @@ abbr[title] {
 }
 
 .dk-playlist__name {
+  display: flex;
+  align-items: center;
+  gap: var(--dk-space-3);
   margin: 0 0 var(--dk-space-2);
   font-size: var(--dk-font-size-lg);
+}
+
+.dk-playlist__name .dk-icon {
+  color: var(--dk-color-brand-logo);
+  font-size: 2.5rem;
 }
 
 .dk-playlist__tracks {
@@ -1359,24 +1436,52 @@ abbr[title] {
   padding-block: var(--dk-space-8);
 }
 
+/* Peinture en fond ; le dégradé garde un fond presque uni sous le texte (WCAG 1.4.3) */
 .dk-hero {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
-  gap: var(--dk-space-8);
+  min-height: min(32rem, 70vh);
   padding: var(--dk-space-8);
   border-radius: var(--dk-radius-md);
   background:
-    radial-gradient(circle at 15% 50%, var(--dk-color-bg-hover), transparent 55%),
-    linear-gradient(135deg, var(--dk-color-bg-raised), var(--dk-color-bg-header));
+    linear-gradient(
+      to right,
+      var(--dk-color-bg-canvas) 0%,
+      color-mix(in srgb, var(--dk-color-bg-canvas) 85%, transparent) 45%,
+      transparent 80%
+    ),
+    var(--dk-color-bg-canvas) url('../assets/art/mountain-ford.webp') center / cover no-repeat;
   box-shadow: var(--dk-shadow-raised);
 }
 
-@media (max-width: 40rem) {
+.dk-hero__text {
+  max-width: 28rem;
+}
+
+/* Grand écran : l'image occupe la droite, pour dégager le rocher et le cavalier */
+@media (min-width: 64rem) {
   .dk-hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding: var(--dk-space-6);
+    background:
+      linear-gradient(
+        to right,
+        var(--dk-color-bg-canvas) 26%,
+        color-mix(in srgb, var(--dk-color-bg-canvas) 80%, transparent) 40%,
+        transparent 62%
+      ),
+      var(--dk-color-bg-canvas) url('../assets/art/mountain-ford.webp') right 60% / 75% auto
+        no-repeat;
+  }
+}
+
+/* Petit écran : l'image passe au-dessus du texte */
+@media (max-width: 48rem) {
+  .dk-hero {
+    align-items: flex-end;
+    padding: 45vw var(--dk-space-6) var(--dk-space-6);
+    background:
+      linear-gradient(to bottom, transparent 20vw, var(--dk-color-bg-canvas) 45vw),
+      var(--dk-color-bg-canvas) url('../assets/art/mountain-ford.webp') top center / auto 50vw
+        no-repeat;
     text-align: center;
   }
 
@@ -1385,8 +1490,9 @@ abbr[title] {
   }
 }
 
-.dk-hero__logo {
-  border: 4px solid var(--dk-color-accent-default);
+html[data-high-contrast] .dk-hero {
+  padding: var(--dk-space-6);
+  background: var(--dk-color-bg-canvas);
 }
 
 .dk-hero__text h1 {
@@ -1415,25 +1521,35 @@ abbr[title] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--dk-space-6);
+  padding: 0 var(--dk-space-6) var(--dk-space-6);
+  overflow: hidden;
   border: 2px solid var(--dk-color-bg-raised);
   border-radius: var(--dk-radius-md);
   background: var(--dk-color-bg-canvas);
   text-align: center;
 }
 
+.dk-feature__image {
+  width: calc(100% + 2 * var(--dk-space-6));
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .dk-feature__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 4rem;
-  height: 4rem;
-  margin-bottom: var(--dk-space-4);
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-top: -2.25rem;
+  margin-bottom: var(--dk-space-3);
   border: 3px solid var(--dk-color-bg-raised);
   border-radius: var(--dk-radius-full);
   background: var(--dk-color-bg-header);
   color: var(--dk-color-brand-logo);
-  font-size: 1.75rem;
+  font-size: 2.75rem;
 }
 
 .dk-feature__title {
@@ -1783,4 +1899,33 @@ html[data-high-contrast] .dk-app-header {
 .dk-switch__state {
   color: var(--dk-color-text-secondary);
   font-weight: var(--dk-font-weight-regular);
+}
+
+/* --- Page introuvable et crédits --- */
+
+.dk-not-found {
+  align-items: center;
+  padding-block: var(--dk-space-12);
+  text-align: center;
+}
+
+.dk-not-found__icon {
+  color: var(--dk-color-brand-logo);
+  font-size: 9rem;
+  line-height: 1;
+}
+
+.dk-credits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-credits__usage {
+  display: block;
+  color: var(--dk-color-text-secondary);
+  font-size: var(--dk-font-size-sm);
 }
