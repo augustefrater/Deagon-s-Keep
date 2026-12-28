@@ -1,5 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 
+import cascadeUrl from '@/assets/maps/cascade.webp';
+
 import type { GridSpec } from './grid';
 import type { MapToken } from './map-types';
 import { MapTextView } from './MapTextView';
@@ -13,6 +15,11 @@ export interface MapViewProps {
   grid?: GridSpec;
   columns?: number;
   rows?: number;
+  /**
+   * Image de fond, étirée sur toute la grille (carrée). Carte de démonstration par défaut, en
+   * attendant que le serveur envoie la carte de la scène.
+   */
+  backgroundUrl?: string;
   /** Pion mis en évidence sur la carte. */
   selectedTokenId?: string | null;
   /**
@@ -28,6 +35,7 @@ export function MapView({
   grid = DEFAULT_GRID,
   columns = 20,
   rows = 15,
+  backgroundUrl = cascadeUrl,
   selectedTokenId = null,
   panel,
 }: MapViewProps) {
@@ -38,6 +46,7 @@ export function MapView({
           grid={grid}
           columns={columns}
           rows={rows}
+          backgroundUrl={backgroundUrl}
           tokens={tokens}
           selectedTokenId={selectedTokenId}
         />
