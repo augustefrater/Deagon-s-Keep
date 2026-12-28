@@ -12,6 +12,8 @@ export interface CampaignSummary {
   /** Dates ISO 8601. */
   lastPlayedAt: string | null;
   createdAt: string;
+  /** Illustration carrée. Sans elle, la vignette affiche l'initiale de la campagne. */
+  coverUrl?: string;
 }
 
 export const systemLabels: Record<GameSystem, string> = {

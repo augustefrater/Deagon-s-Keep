@@ -19,7 +19,9 @@ export function MapsPage() {
           const isCurrent = map.id === currentId;
           return (
             <li key={map.id} className="dk-list__row">
-              <span className="dk-list__thumb" aria-hidden="true" />
+              <span className="dk-list__thumb" aria-hidden="true">
+                {map.imageUrl && <img src={map.imageUrl} alt="" loading="lazy" />}
+              </span>
               <span className="dk-list__main">
                 <span className="dk-list__title">{map.name}</span>
                 <span className="dk-list__meta">

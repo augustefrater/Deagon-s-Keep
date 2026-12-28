@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { signOut, useAuth } from '@/features/auth/auth-store';
 import { useRedirectTarget } from '@/features/auth/useRedirectTarget';
@@ -29,6 +29,9 @@ export function AppLayout() {
       <main id="contenu" tabIndex={-1} className="dk-app-main">
         <Outlet />
       </main>
+      <footer className="dk-app-footer">
+        <Link to={paths.credits()}>Crédits des images et des icônes</Link>
+      </footer>
     </>
   );
 }

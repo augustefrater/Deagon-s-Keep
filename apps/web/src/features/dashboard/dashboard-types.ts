@@ -1,3 +1,5 @@
+import type { IconName } from '@/shared/ui/icon-paths';
+
 /** Types du tableau de bord MJ. Seront remplacés par ceux du contrat OpenAPI. */
 
 export interface CampaignMap {
@@ -5,6 +7,8 @@ export interface CampaignMap {
   name: string;
   columns: number;
   rows: number;
+  /** Image vue de dessus, au même rapport largeur/hauteur que la grille. */
+  imageUrl?: string;
 }
 
 export interface Creature {
@@ -19,11 +23,14 @@ export interface Creature {
   spellSaveDc?: number;
   hitPoints: { current: number; max: number; temporary: number };
   conditions: string[];
+  /** Icône du médaillon (classe ou type de créature). Sans elle : l'initiale du nom. */
+  icon?: IconName;
 }
 
 export interface Playlist {
   id: string;
   name: string;
+  icon?: IconName;
   tracks: string[];
 }
 

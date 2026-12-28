@@ -1,5 +1,7 @@
 import { Label, Meter } from 'react-aria-components';
 
+import { Icon } from '@/shared/ui/Icon';
+
 import type { Creature } from './dashboard-types';
 
 /**
@@ -13,7 +15,7 @@ export function CreatureCard({ creature }: { creature: Creature }) {
   return (
     <article className="dk-creature" aria-labelledby={`creature-${creature.id}`}>
       <span className="dk-creature__avatar" aria-hidden="true">
-        {creature.name.charAt(0)}
+        {creature.icon ? <Icon name={creature.icon} /> : creature.name.charAt(0)}
       </span>
       <div className="dk-creature__identity">
         <h2 id={`creature-${creature.id}`} className="dk-creature__name">

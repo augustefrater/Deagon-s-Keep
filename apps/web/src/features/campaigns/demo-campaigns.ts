@@ -1,3 +1,12 @@
+import coverBrumes from '@/assets/art/cover-brumes.webp';
+import coverCitadelle from '@/assets/art/cover-citadelle.webp';
+import coverCrypte from '@/assets/art/cover-crypte.webp';
+import coverEcaille from '@/assets/art/cover-ecaille.webp';
+import coverForet from '@/assets/art/cover-foret.webp';
+import coverMarche from '@/assets/art/cover-marche.webp';
+import coverRoute from '@/assets/art/cover-route.webp';
+import coverTour from '@/assets/art/cover-tour.webp';
+
 import type { CampaignSummary } from './campaign-types';
 
 /**
@@ -13,6 +22,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 4,
     lastPlayedAt: '2026-12-05',
     createdAt: '2026-09-12',
+    coverUrl: coverCrypte,
   },
   {
     id: 'brumes',
@@ -22,6 +32,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 5,
     lastPlayedAt: '2026-12-01',
     createdAt: '2026-06-03',
+    coverUrl: coverBrumes,
   },
   {
     id: 'citadelle',
@@ -31,6 +42,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 3,
     lastPlayedAt: '2026-11-20',
     createdAt: '2026-10-01',
+    coverUrl: coverCitadelle,
   },
   {
     id: 'marche',
@@ -40,6 +52,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 6,
     lastPlayedAt: '2026-11-28',
     createdAt: '2026-08-15',
+    coverUrl: coverMarche,
   },
   {
     id: 'dragon-ecaille',
@@ -49,6 +62,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 4,
     lastPlayedAt: null,
     createdAt: '2026-12-02',
+    coverUrl: coverEcaille,
   },
   {
     id: 'route-sel',
@@ -58,6 +72,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 2,
     lastPlayedAt: '2026-10-10',
     createdAt: '2026-04-21',
+    coverUrl: coverRoute,
   },
   {
     id: 'tour-mage',
@@ -67,6 +82,7 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 4,
     lastPlayedAt: '2026-09-30',
     createdAt: '2026-03-08',
+    coverUrl: coverTour,
   },
   {
     id: 'foret',
@@ -76,5 +92,6 @@ export const demoCampaigns: CampaignSummary[] = [
     playerCount: 5,
     lastPlayedAt: '2026-12-07',
     createdAt: '2026-11-11',
+    coverUrl: coverForet,
   },
 ];

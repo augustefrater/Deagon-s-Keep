@@ -154,6 +154,7 @@ test.describe('pages du menu du compte', () => {
     ['/parametres', 'Paramètres'],
     ['/faq', 'Foire aux questions'],
     ['/contact', 'Nous contacter'],
+    ['/credits', 'Crédits'],
   ] as const) {
     test(`${title} respecte WCAG 2.2 AA et tient dans 320px de large`, async ({ page }) => {
       await signIn(page);
