@@ -66,6 +66,13 @@ public static class CharacterEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+        group.MapPost("/{characterId:guid}/finalize", FinalizeCharacterAsync)
+            .WithSummary("Finalize a draft whose build has no errors: it becomes ready, with full hit points and nothing "
+                + "spent. The errors are returned by path otherwise. Owner only.")
+            .RequireAuthorization(CharacterPolicies.Own)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         return routes;
     }
@@ -382,6 +389,60 @@ public static class CharacterEndpoints
         }
 
         return TypedResults.Ok(new AbilityRollsResponse(rolled));
+    }
+
+    /// <summary>
+    /// Pas de version dans la requête : on finalise le build stocké, validé ici même. S'il change entre cette lecture
+    /// et l'écriture (PUT /build dans un autre onglet), xmin fait échouer l'écriture : 409, rien n'est finalisé.
+    /// </summary>
+    private static async Task<Results<Ok<CharacterDetails>, ValidationProblem, NotFound, ProblemHttpResult>> FinalizeCharacterAsync(
+        Guid characterId,
+        AppDbContext db,
+        RulesetCache rulesets,
+        CancellationToken cancellationToken)
+    {
+        var character = await db.Characters.SingleOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (character.Status != CharacterStatus.Draft)
+        {
+            return NotADraft();
+        }
+
+        var ruleset = await rulesets.GetAsync(character.RulesetVersionId, db, cancellationToken);
+        var evaluation = CharacterEvaluator.Evaluate(character.Build, state: null, ruleset);
+        if (evaluation.Errors.Count > 0)
+        {
+            // Format habituel des 400 de l'API (champ → messages), avec le chemin du build pour champ. Les codes et
+            // les options des choix sont déjà dans la réponse de PUT /build et de GET.
+            return TypedResults.ValidationProblem(
+                evaluation.Errors
+                    .GroupBy(error => error.Path)
+                    .ToDictionary(group => group.Key, group => group.Select(error => error.Message).ToArray()),
+                title: "The character cannot be finalized until its build has no errors.");
+        }
+
+        var sheet = evaluation.Sheet
+            ?? throw new InvalidOperationException("The engine returned no sheet for a build without errors.");
+
+        // État initial (section 6.6) : PV au max, rien de dépensé, aucun état, inventaire vide, argent à 0.
+        // Les valeurs par défaut de CharacterState donnent tout sauf les PV, qui viennent de la fiche.
+        character.Status = CharacterStatus.Ready;
+        character.Level = sheet.Level;
+        character.State = new CharacterState { Hp = new HitPointsState { Current = sheet.HitPoints.Max } };
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return StaleVersion();
+        }
+
+        return TypedResults.Ok(await ToDetailsAsync(CharacterRow.From(character), db, rulesets, cancellationToken));
     }
 
     /// <summary>Le nom, déjà débarrassé de ses espaces : null s'il est valide.</summary>
