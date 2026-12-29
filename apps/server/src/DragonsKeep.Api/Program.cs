@@ -97,5 +97,6 @@ app.MapCampaignEndpoints();
 app.MapCampaignInviteEndpoints();
 app.MapRulesEndpoints();
 app.MapCharacterEndpoints();
+app.MapCampaignCharacterEndpoints();
 
 await app.RunAsync();

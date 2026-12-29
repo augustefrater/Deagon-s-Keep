@@ -54,6 +54,20 @@ internal static class CharacterHelpers
         return await response.ReadCharacterAsync();
     }
 
+    /// <summary>Le parcours de création par l'API : brouillon, build de la barde de l'exemple, finalisation.</summary>
+    public static async Task<CharacterDetails> CreateReadyCharacterAsync(this SignedInUser owner, string name = "Test Character")
+    {
+        var draft = await owner.CreateCharacterAsync(name);
+        (await owner.PutBuildAsync(draft.Id, ElfBard(), draft.Version)).EnsureSuccessStatusCode();
+        var response = await owner.Client.PostAsync($"/api/characters/{draft.Id}/finalize", content: null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.ReadCharacterAsync();
+    }
+
+    /// <summary>POST /api/campaigns/{campaignId}/characters, sans vérifier la réponse.</summary>
+    public static Task<HttpResponseMessage> AttachAsync(this SignedInUser user, Guid campaignId, Guid characterId) =>
+        user.Client.PostAsJsonAsync($"/api/campaigns/{campaignId}/characters", new { characterId });
+
     /// <summary>GET /api/characters/{id}, qui doit répondre 200.</summary>
     public static async Task<CharacterDetails> GetCharacterAsync(this SignedInUser viewer, Guid characterId)
     {

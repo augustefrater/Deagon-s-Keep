@@ -462,8 +462,11 @@ public static class CharacterEndpoints
         statusCode: StatusCodes.Status409Conflict,
         title: "The character has changed since it was read. Reload it and try again.");
 
-    /// <summary>La fiche n'est jamais stockée : elle est recalculée à chaque lecture, avec la version du personnage.</summary>
-    private static async Task<CharacterDetails> ToDetailsAsync(
+    /// <summary>
+    /// La fiche n'est jamais stockée : elle est recalculée à chaque lecture, avec la version du personnage.
+    /// Interne : le rattachement à une campagne (CampaignCharacterEndpoints) renvoie la même réponse.
+    /// </summary>
+    internal static async Task<CharacterDetails> ToDetailsAsync(
         CharacterRow character,
         AppDbContext db,
         RulesetCache rulesets,
@@ -491,7 +494,7 @@ public static class CharacterEndpoints
     /// Les colonnes d'un personnage utiles à <see cref="CharacterDetails"/>, notes comprises seulement si elles ont
     /// été sélectionnées (propriétaire). Une projection plutôt que l'entité : l'entité chargerait toujours les notes.
     /// </summary>
-    private sealed record CharacterRow(
+    internal sealed record CharacterRow(
         Guid Id,
         string Name,
         CharacterStatus Status,

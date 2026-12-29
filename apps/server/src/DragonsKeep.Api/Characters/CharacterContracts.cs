@@ -60,3 +60,25 @@ public sealed record CharacterDetails(
     CharacterSheet? Sheet,
     IReadOnlyList<CharacterError> Errors,
     string? Notes);
+
+public sealed record AttachCharacterRequest(Guid CharacterId);
+
+/// <summary>
+/// Un personnage dans la fiche de groupe d'une campagne : la même projection pour le MJ et les joueurs, sans build ni
+/// notes. <c>SpellSaveDc</c> est le DD de la classe, null pour une classe sans incantation.
+/// </summary>
+public sealed record CampaignCharacter(
+    Guid Id,
+    string Name,
+    int Level,
+    string? Species,
+    string? Class,
+    Guid OwnerId,
+    string OwnerDisplayName,
+    int ArmorClass,
+    int PassivePerception,
+    int? SpellSaveDc,
+    CampaignCharacterHitPoints HitPoints,
+    IReadOnlyList<string> Conditions);
+
+public sealed record CampaignCharacterHitPoints(int Current, int Max, int Temporary);
