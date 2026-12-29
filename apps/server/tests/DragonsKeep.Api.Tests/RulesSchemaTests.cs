@@ -20,7 +20,7 @@ public sealed class RulesSchemaTests(ApiFactory factory)
     [Fact]
     public async Task Definition_RoundTripsThroughJsonb()
     {
-        var version = await CreateVersionAsync();
+        var version = await factory.CreateTestRulesetVersionAsync();
         var dwarf = new SpeciesDefinition
         {
             Slug = "dwarf",
@@ -44,7 +44,7 @@ public sealed class RulesSchemaTests(ApiFactory factory)
                 },
             ],
         };
-        var id = await AddAsync(new SpeciesEntry { RulesetVersionId = version, Slug = "dwarf", Name = "Dwarf", Data = dwarf });
+        var id = await factory.AddAsync(new SpeciesEntry { RulesetVersionId = version, Slug = "dwarf", Name = "Dwarf", Data = dwarf });
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -64,12 +64,12 @@ public sealed class RulesSchemaTests(ApiFactory factory)
     [Fact]
     public async Task Feat_IsStoredWithTheApiSpellingOfItsCategory()
     {
-        var version = await CreateVersionAsync();
+        var version = await factory.CreateTestRulesetVersionAsync();
         var defense = new FeatDefinition { Slug = "defense", Name = "Defense", Category = FeatCategory.FightingStyle };
 
         // La contrainte ck_feats_category n'accepte que « fightingStyle » : l'insertion échouerait
         // si le convertisseur écrivait « FightingStyle » ou « fighting-style ».
-        var id = await AddAsync(new FeatEntry
+        var id = await factory.AddAsync(new FeatEntry
         {
             RulesetVersionId = version,
             Slug = "defense",
@@ -90,21 +90,21 @@ public sealed class RulesSchemaTests(ApiFactory factory)
     [Fact]
     public async Task Slug_IsUniquePerVersionOnly()
     {
-        var first = await CreateVersionAsync();
-        var second = await CreateVersionAsync();
-        await AddAsync(Poisoned(first));
+        var first = await factory.CreateTestRulesetVersionAsync();
+        var second = await factory.CreateTestRulesetVersionAsync();
+        await factory.AddAsync(Poisoned(first));
 
         // Même slug dans une autre version : permis, chaque version a son propre contenu.
-        await AddAsync(Poisoned(second));
+        await factory.AddAsync(Poisoned(second));
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => AddAsync(Poisoned(first)));
+        await Assert.ThrowsAsync<DbUpdateException>(() => factory.AddAsync(Poisoned(first)));
     }
 
     [Fact]
     public async Task DeletingVersion_DeletesItsContent()
     {
-        var version = await CreateVersionAsync();
-        var id = await AddAsync(Poisoned(version));
+        var version = await factory.CreateTestRulesetVersionAsync();
+        var id = await factory.AddAsync(Poisoned(version));
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -116,8 +116,8 @@ public sealed class RulesSchemaTests(ApiFactory factory)
     [Fact]
     public async Task DeletingVersion_UsedByCampaign_IsRefused()
     {
-        var version = await CreateVersionAsync();
-        await AddAsync(new Campaign { Name = "Test", RulesetVersionId = version });
+        var version = await factory.CreateTestRulesetVersionAsync();
+        await factory.AddAsync(new Campaign { Name = "Test", RulesetVersionId = version });
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -131,7 +131,7 @@ public sealed class RulesSchemaTests(ApiFactory factory)
     public async Task Campaign_WithUnknownVersion_IsRefused()
     {
         var exception = await Assert.ThrowsAsync<DbUpdateException>(
-            () => AddAsync(new Campaign { Name = "Test", RulesetVersionId = Guid.CreateVersion7() }));
+            () => factory.AddAsync(new Campaign { Name = "Test", RulesetVersionId = Guid.CreateVersion7() }));
         Assert.Equal(Npgsql.PostgresErrorCodes.ForeignKeyViolation, Assert.IsType<Npgsql.PostgresException>(exception.InnerException).SqlState);
     }
 
@@ -142,35 +142,4 @@ public sealed class RulesSchemaTests(ApiFactory factory)
         Name = "Poisoned",
         Data = new ConditionDefinition { Slug = "poisoned", Name = "Poisoned", Description = "…" },
     };
-
-    /// <summary>
-    /// Version de test, datée de 1970 : la version courante est la plus récente, ces versions ne le
-    /// deviennent donc jamais pour les autres tests qui partagent la base.
-    /// </summary>
-    private async Task<Guid> CreateVersionAsync()
-    {
-        var version = new RulesetVersion
-        {
-            Source = "test",
-            Snapshot = "test",
-            Checksum = Guid.NewGuid().ToString("N"),
-            Attribution = "test",
-            ImportedAt = DateTimeOffset.UnixEpoch,
-        };
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        db.RulesetVersions.Add(version);
-        await db.SaveChangesAsync();
-        return version.Id;
-    }
-
-    private async Task<Guid> AddAsync<TEntry>(TEntry entry)
-        where TEntry : class
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        db.Add(entry);
-        await db.SaveChangesAsync();
-        return db.Entry(entry).Property<Guid>("Id").CurrentValue;
-    }
 }

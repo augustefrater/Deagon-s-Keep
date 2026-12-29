@@ -37,8 +37,8 @@ public static class AccountEndpoints
             .WithSummary("Change the password. Signs out other sessions and returns new tokens.")
             .Produces<AccessTokenResponse>();
         group.MapDelete("", DeleteAccountAsync)
-            .WithSummary("Delete the account permanently. Campaigns where the user is the game master are deleted too; "
-                + "campaigns where they are a player continue without them.");
+            .WithSummary("Delete the account permanently, with the user's characters. Campaigns where the user is the game master "
+                + "are deleted too, and the other players keep their characters; campaigns where they are a player continue without them.");
 
         return routes;
     }

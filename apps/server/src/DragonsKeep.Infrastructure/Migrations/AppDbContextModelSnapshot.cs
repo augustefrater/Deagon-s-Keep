@@ -150,6 +150,96 @@ namespace DragonsKeep.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DragonsKeep.Infrastructure.Characters.Character", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Build")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("build");
+
+                    b.Property<Guid?>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<short>("Level")
+                        .HasColumnType("smallint")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid>("RulesetVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ruleset_version_id");
+
+                    b.Property<string>("State")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_characters");
+
+                    b.HasIndex("OwnerId")
+                        .HasDatabaseName("ix_characters_owner_id");
+
+                    b.HasIndex("RulesetVersionId")
+                        .HasDatabaseName("ix_characters_ruleset_version_id");
+
+                    b.HasIndex("CampaignId", "OwnerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_characters_one_per_player_and_campaign")
+                        .HasFilter("campaign_id IS NOT NULL");
+
+                    b.ToTable("characters", "campaign", t =>
+                        {
+                            t.HasCheckConstraint("ck_characters_hit_points", "state IS NULL OR ((state->'hp'->>'current')::int >= 0 AND (state->'hp'->>'temporary')::int >= 0)");
+
+                            t.HasCheckConstraint("ck_characters_level", "level BETWEEN 1 AND 20");
+
+                            t.HasCheckConstraint("ck_characters_ready_has_state", "status = 'draft' OR state IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_characters_status", "status IN ('draft', 'ready')");
+                        });
+                });
+
             modelBuilder.Entity("DragonsKeep.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -846,6 +936,29 @@ namespace DragonsKeep.Infrastructure.Migrations
                         .HasConstraintName("fk_campaign_members_users_user_id");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DragonsKeep.Infrastructure.Characters.Character", b =>
+                {
+                    b.HasOne("DragonsKeep.Infrastructure.Campaigns.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_characters_campaigns_campaign_id");
+
+                    b.HasOne("DragonsKeep.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_characters_users_owner_id");
+
+                    b.HasOne("DragonsKeep.Infrastructure.Rules.RulesetVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RulesetVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_characters_ruleset_versions_ruleset_version_id");
                 });
 
             modelBuilder.Entity("DragonsKeep.Infrastructure.Rules.BackgroundEntry", b =>

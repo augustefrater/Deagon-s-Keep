@@ -1,4 +1,5 @@
 using DragonsKeep.Infrastructure.Campaigns;
+using DragonsKeep.Infrastructure.Characters;
 using DragonsKeep.Infrastructure.Identity;
 using DragonsKeep.Infrastructure.Rules;
 using Microsoft.AspNetCore.Identity;
@@ -19,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<CampaignMember> CampaignMembers => Set<CampaignMember>();
 
     public DbSet<CampaignInvite> CampaignInvites => Set<CampaignInvite>();
+
+    public DbSet<Character> Characters => Set<Character>();
 
     public DbSet<RulesetVersion> RulesetVersions => Set<RulesetVersion>();
 
