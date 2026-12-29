@@ -11,6 +11,14 @@ public sealed record EvaluateCharacterRequest(CharacterBuild Build);
 public sealed record CreateCharacterRequest(string Name);
 
 /// <summary>
+/// Un champ absent (ou null) n'est pas modifié ; des notes vides les effacent. <c>Version</c> est obligatoire :
+/// c'est celle du personnage tel que le client l'a lu. Un champ inconnu (par exemple <c>build</c>, qui a sa propre
+/// route) donne 400 au lieu d'être ignoré en silence.
+/// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record UpdateCharacterRequest(uint Version, string? Name = null, string? Notes = null);
+
+/// <summary>
 /// Une ligne de la liste « mes personnages ». <c>Species</c> et <c>Class</c> sont des slugs, null tant qu'ils ne
 /// sont pas choisis ; le client a leurs noms par /api/rules.
 /// </summary>

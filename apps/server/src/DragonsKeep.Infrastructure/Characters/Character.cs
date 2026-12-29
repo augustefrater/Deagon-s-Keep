@@ -11,6 +11,9 @@ public sealed class Character : IHasTimestamps
 {
     public const int NameMaxLength = 100;
 
+    /// <summary>Vérifiée par l'API seulement : une borne contre les abus, pas une règle des données (colonne text).</summary>
+    public const int NotesMaxLength = 10_000;
+
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public Guid OwnerId { get; set; }

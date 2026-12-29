@@ -39,6 +39,18 @@ public static class CharacterEndpoints
                 + "notes are returned to the owner only.")
             .RequireAuthorization(CharacterPolicies.View)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapPatch("/{characterId:guid}", UpdateCharacterAsync)
+            .WithSummary("Rename a character or replace its notes. Owner only. Requires the version last read: "
+                + "409 if the character has changed since.")
+            .RequireAuthorization(CharacterPolicies.Own)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        group.MapDelete("/{characterId:guid}", DeleteCharacterAsync)
+            .WithSummary("Delete a character permanently, draft or ready, and with it its place in a campaign. Owner only.")
+            .RequireAuthorization(CharacterPolicies.Own)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return routes;
     }
@@ -74,12 +86,9 @@ public static class CharacterEndpoints
         CancellationToken cancellationToken)
     {
         var name = request.Name.Trim();
-        if (name.Length is 0 or > Character.NameMaxLength)
+        if (NameError(name) is { } nameError)
         {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-            {
-                ["name"] = [$"The character name must contain between 1 and {Character.NameMaxLength} characters."],
-            });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["name"] = [nameError] });
         }
 
         if (await db.RulesetVersions.CurrentIdAsync(cancellationToken) is not { } versionId)
@@ -180,6 +189,95 @@ public static class CharacterEndpoints
 
         return TypedResults.Ok(await ToDetailsAsync(character, db, rulesets, cancellationToken));
     }
+
+    /// <summary>
+    /// Écriture absolue : le client a modifié une version précise du personnage. Une version périmée donne 409, et le
+    /// client recharge ; on n'écrase jamais une modification qu'il n'a pas vue.
+    /// </summary>
+    private static async Task<Results<Ok<CharacterDetails>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateCharacterAsync(
+        Guid characterId,
+        UpdateCharacterRequest request,
+        AppDbContext db,
+        RulesetCache rulesets,
+        CancellationToken cancellationToken)
+    {
+        var name = request.Name?.Trim();
+        var errors = new Dictionary<string, string[]>();
+        if (name is not null && NameError(name) is { } nameError)
+        {
+            errors["name"] = [nameError];
+        }
+
+        if (request.Notes is { Length: > Character.NotesMaxLength })
+        {
+            errors["notes"] = [$"The notes must contain at most {Character.NotesMaxLength} characters."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return TypedResults.ValidationProblem(errors);
+        }
+
+        // Entité suivie, notes comprises : la politique Own garantit que c'est le propriétaire.
+        var character = await db.Characters.SingleOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        // Cas courant : le client a lu une version antérieure.
+        if (character.Version != request.Version)
+        {
+            return StaleVersion();
+        }
+
+        if (name is not null)
+        {
+            character.Name = name;
+        }
+
+        if (request.Notes is not null)
+        {
+            character.Notes = request.Notes;
+        }
+
+        try
+        {
+            // L'UPDATE porte « WHERE xmin = version lue » (IsRowVersion) : 0 ligne si une autre écriture est passée
+            // entre la lecture ci-dessus et celle-ci. Rien n'est écrit si aucune valeur n'a changé.
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return StaleVersion();
+        }
+
+        return TypedResults.Ok(await ToDetailsAsync(CharacterRow.From(character), db, rulesets, cancellationToken));
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeleteCharacterAsync(
+        Guid characterId,
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        // Un seul DELETE SQL, sans charger le personnage. Pas de version exigée : supprimer ne dépend pas
+        // de ce que le client a lu. Sa place dans une campagne disparaît avec la ligne.
+        var deleted = await db.Characters
+            .Where(c => c.Id == characterId)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        // 0 ligne : supprimé entre la vérification des droits et cette requête.
+        return deleted == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
+    }
+
+    /// <summary>Le nom, déjà débarrassé de ses espaces : null s'il est valide.</summary>
+    private static string? NameError(string name) => name.Length is 0 or > Character.NameMaxLength
+        ? $"The character name must contain between 1 and {Character.NameMaxLength} characters."
+        : null;
+
+    private static ProblemHttpResult StaleVersion() => TypedResults.Problem(
+        statusCode: StatusCodes.Status409Conflict,
+        title: "The character has changed since it was read. Reload it and try again.");
 
     /// <summary>La fiche n'est jamais stockée : elle est recalculée à chaque lecture, avec la version du personnage.</summary>
     private static async Task<CharacterDetails> ToDetailsAsync(
