@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using DragonsKeep.Api.Account;
 using DragonsKeep.Api.Auth;
 using DragonsKeep.Api.Campaigns;
+using DragonsKeep.Api.Characters;
 using DragonsKeep.Api.OpenApi;
 using DragonsKeep.Api.Rules;
 using DragonsKeep.Infrastructure;
@@ -30,6 +31,10 @@ builder.Services.AddAppDatabase();
 builder.Services.AddAppAuthentication();
 builder.Services.AddCampaignAuthorization();
 builder.Services.AddJoinRateLimiting();
+
+// Les règles d'une version, gardées en mémoire pour évaluer les personnages (une version ne change jamais).
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<RulesetCache>();
 
 // Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
 // Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.
@@ -82,5 +87,6 @@ app.MapAccountEndpoints();
 app.MapCampaignEndpoints();
 app.MapCampaignInviteEndpoints();
 app.MapRulesEndpoints();
+app.MapCharacterEndpoints();
 
 await app.RunAsync();

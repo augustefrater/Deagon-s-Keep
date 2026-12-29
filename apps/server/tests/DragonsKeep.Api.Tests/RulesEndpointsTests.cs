@@ -127,12 +127,7 @@ public sealed class RulesEndpointsTests(ApiFactory factory)
     /// <summary>Le SRD est importé (ou l'était déjà) : il existe une version courante avec tout son contenu.</summary>
     private async Task<HttpClient> SignedInClientWithSrdAsync()
     {
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await new SrdImporter(db, TimeProvider.System).ImportAsync(SrdFiles.Repository);
-        }
-
+        await factory.ImportSrdAsync();
         return (await factory.CreateSignedInUserAsync()).Client;
     }
 

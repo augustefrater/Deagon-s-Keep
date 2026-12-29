@@ -8,7 +8,10 @@ namespace DragonsKeep.Rules.Characters;
 /// Les choix du joueur (colonne build de campaign.characters). Tout est facultatif : un brouillon s'enregistre
 /// incomplet, et ce qui manque revient en erreurs <see cref="CharacterErrorCodes.ChoiceMissing"/> avec ses options.
 /// Ce que les données donnent sans choix (maîtrises de l'historique, don d'origine…) n'y est jamais recopié.
+/// Un champ inconnu est refusé (400 dans l'API) par l'attribut de chaque record du build, et non par les options
+/// JSON : l'API lit le corps des requêtes avec ses propres options, moins strictes que <see cref="RulesJson"/>.
 /// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CharacterBuild
 {
     public const int CurrentSchemaVersion = 1;
@@ -34,6 +37,7 @@ public sealed record CharacterBuild
     public IReadOnlyList<ClassBuild> Classes { get; init; } = [];
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record AbilityScoresBuild
 {
     public required AbilityScoreMethod Method { get; init; }
@@ -52,6 +56,7 @@ public enum AbilityScoreMethod
     Roll,
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ClassBuild
 {
     public required string Class { get; init; }
@@ -66,6 +71,7 @@ public sealed record ClassBuild
     public IReadOnlyList<ClassLevelBuild> Levels { get; init; } = [];
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ClassLevelBuild
 {
     public required int Level { get; init; }
@@ -76,6 +82,7 @@ public sealed record ClassLevelBuild
     public IReadOnlyDictionary<string, JsonElement> Choices { get; init; } = new Dictionary<string, JsonElement>();
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record HitPointsBuild
 {
     public required HitPointsMethod Method { get; init; }

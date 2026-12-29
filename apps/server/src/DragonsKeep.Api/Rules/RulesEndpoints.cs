@@ -148,7 +148,8 @@ public static class RulesEndpoints
     }
 
     // Base neuve, ou import du SRD pas encore lancé : rien à servir.
-    private static ProblemHttpResult NoRuleset() => TypedResults.Problem(
+    /// <summary>Aucune version importée : 404 plutôt qu'une réponse vide qui ferait croire à un SRD vide.</summary>
+    internal static ProblemHttpResult NoRuleset() => TypedResults.Problem(
         statusCode: StatusCodes.Status404NotFound,
         title: "No ruleset version has been imported.",
         detail: "Run the SRD import (docker compose up, or dotnet run --project src/DragonsKeep.SrdImport).");

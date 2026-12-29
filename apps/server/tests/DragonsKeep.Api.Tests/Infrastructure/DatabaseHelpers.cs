@@ -1,5 +1,6 @@
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Rules;
+using DragonsKeep.SrdImport;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DragonsKeep.Api.Tests.Infrastructure;
@@ -22,6 +23,18 @@ internal static class DatabaseHelpers
             ImportedAt = DateTimeOffset.UnixEpoch,
         };
         return await factory.AddAsync(version);
+    }
+
+    /// <summary>
+    /// Importe le SRD du dépôt s'il ne l'est pas déjà (l'import est idempotent). La version courante peut rester
+    /// une copie modifiée importée plus tard par SrdImporterTests : les tests ne vérifient que ce qu'elles ont
+    /// en commun.
+    /// </summary>
+    public static async Task ImportSrdAsync(this ApiFactory factory)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await new SrdImporter(db, TimeProvider.System).ImportAsync(SrdFiles.Repository);
     }
 
     /// <summary>Ajoute une entité dans son propre contexte et renvoie son Id.</summary>
