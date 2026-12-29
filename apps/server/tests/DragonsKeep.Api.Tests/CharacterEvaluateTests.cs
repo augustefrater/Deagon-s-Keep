@@ -18,42 +18,10 @@ namespace DragonsKeep.Api.Tests;
 [Collection(ApiCollectionDefinition.Name)]
 public sealed class CharacterEvaluateTests(ApiFactory factory)
 {
-    /// <summary>L'exemple de build de la section 4.3 de la doc : une barde elfe acolyte de niveau 1, sans erreur.</summary>
-    private const string ElfBardBuild = """
-        {
-          "schemaVersion": 1,
-          "species": "elf",
-          "speciesChoices": { "lineage": "high-elf", "lineageSpellcastingAbility": "cha", "skills": ["perception"] },
-          "background": "acolyte",
-          "backgroundChoices": {
-            "abilityBonuses": { "cha": 2, "wis": 1 },
-            "originFeat": {
-              "feat": "magic-initiate",
-              "choices": { "spellcastingAbility": "wis", "cantrips": ["guidance", "sacred-flame"], "spell": "bless" }
-            }
-          },
-          "languages": ["elvish", "dwarvish"],
-          "abilityScores": { "method": "point-buy", "base": { "str": 8, "dex": 14, "con": 13, "int": 12, "wis": 10, "cha": 15 } },
-          "classes": [{
-            "class": "bard",
-            "preparedSpells": ["healing-word", "charm-person", "thunderwave", "faerie-fire"],
-            "levels": [{
-              "level": 1,
-              "hitPoints": { "method": "max" },
-              "choices": {
-                "skills": ["deception", "performance", "persuasion"],
-                "tools": ["musical-instrument-lute", "musical-instrument-flute", "musical-instrument-drum"],
-                "cantrips": ["vicious-mockery", "dancing-lights"]
-              }
-            }]
-          }]
-        }
-        """;
-
     [Fact]
     public async Task Evaluate_RequiresSignedInUser()
     {
-        var response = await factory.CreateClient().PostAsync("/api/characters/evaluate", Json($$"""{ "build": {{ElfBardBuild}} }"""));
+        var response = await factory.CreateClient().PostAsync("/api/characters/evaluate", Json($$"""{ "build": {{CharacterHelpers.ElfBardBuild}} }"""));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -63,7 +31,7 @@ public sealed class CharacterEvaluateTests(ApiFactory factory)
     {
         var client = await SignedInClientWithSrdAsync();
 
-        var evaluation = await EvaluateAsync(client, ElfBardBuild);
+        var evaluation = await EvaluateAsync(client, CharacterHelpers.ElfBardBuild);
 
         Assert.Empty(evaluation.Errors);
         var sheet = evaluation.Sheet!;
@@ -90,7 +58,7 @@ public sealed class CharacterEvaluateTests(ApiFactory factory)
         // La forme d'une valeur de choix dépend des données : c'est le moteur qui la juge, pas le désérialiseur.
         var client = await SignedInClientWithSrdAsync();
 
-        var evaluation = await EvaluateAsync(client, ElfBardBuild.Replace("\"skills\": [\"perception\"]", "\"skills\": 3", StringComparison.Ordinal));
+        var evaluation = await EvaluateAsync(client, CharacterHelpers.ElfBardBuild.Replace("\"skills\": [\"perception\"]", "\"skills\": 3", StringComparison.Ordinal));
 
         var error = Assert.Single(evaluation.Errors);
         Assert.Equal(("speciesChoices.skills", CharacterErrorCodes.ChoiceInvalid), (error.Path, error.Code));
@@ -117,7 +85,7 @@ public sealed class CharacterEvaluateTests(ApiFactory factory)
         var client = await SignedInClientWithSrdAsync();
         var before = await CountCharactersAsync();
 
-        await EvaluateAsync(client, ElfBardBuild);
+        await EvaluateAsync(client, CharacterHelpers.ElfBardBuild);
 
         Assert.Equal(before, await CountCharactersAsync());
     }

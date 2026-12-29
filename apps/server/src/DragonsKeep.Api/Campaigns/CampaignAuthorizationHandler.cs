@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using DragonsKeep.Api.Authorization;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Campaigns;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace DragonsKeep.Api.Campaigns;
 
 /// <summary>
 /// Vérifie le rôle de l'utilisateur dans la campagne, avec une seule requête sur campaign_members.
-/// - non-membre (ou campagne inexistante) : échec avec la raison <see cref="NotMemberMessage"/>, traduit en 404 ;
+/// - non-membre (ou campagne inexistante) : échec avec une <see cref="NotFoundFailureReason"/>, traduit en 404 ;
 /// - membre mais pas MJ, alors que la politique exige le MJ : échec simple, donc 403 ;
 /// - sinon : succès.
 /// </summary>
@@ -46,7 +47,7 @@ public sealed class CampaignAuthorizationHandler(AppDbContext db) : Authorizatio
 
         if (role is null)
         {
-            context.Fail(new AuthorizationFailureReason(this, NotMemberMessage));
+            context.Fail(new NotFoundFailureReason(this, NotMemberMessage));
             return;
         }
 

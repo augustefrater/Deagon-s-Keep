@@ -2,11 +2,13 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using DragonsKeep.Api.Account;
 using DragonsKeep.Api.Auth;
+using DragonsKeep.Api.Authorization;
 using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.Characters;
 using DragonsKeep.Api.OpenApi;
 using DragonsKeep.Api.Rules;
 using DragonsKeep.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +32,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddAppDatabase();
 builder.Services.AddAppAuthentication();
 builder.Services.AddCampaignAuthorization();
+builder.Services.AddCharacterAuthorization();
+// Un seul gestionnaire de résultat pour toute l'application : une campagne ou un personnage invisible
+// pour l'utilisateur répond 404 au lieu de 403, comme s'il n'existait pas.
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, NotFoundAuthorizationResultHandler>();
 builder.Services.AddJoinRateLimiting();
 
 // Les règles d'une version, gardées en mémoire pour évaluer les personnages (une version ne change jamais).

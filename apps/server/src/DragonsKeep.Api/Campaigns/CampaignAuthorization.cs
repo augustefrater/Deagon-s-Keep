@@ -4,7 +4,7 @@ namespace DragonsKeep.Api.Campaigns;
 
 /// <summary>
 /// Noms des politiques d'autorisation liées à une campagne. Toute route qui contient {campaignId}
-/// (campagnes, et plus tard personnages, cartes...) peut les utiliser telles quelles.
+/// (campagnes, personnages d'une campagne, et plus tard cartes...) peut les utiliser telles quelles.
 /// </summary>
 public static class CampaignPolicies
 {
@@ -31,8 +31,8 @@ public static class CampaignAuthorizationSetup
                 .AddRequirements(new CampaignRoleRequirement(RequiresGm: true)));
 
         // Scoped : le handler interroge la base via AppDbContext, qui est scoped.
+        // Le 404 des non-membres est rendu par NotFoundAuthorizationResultHandler, commun aux personnages (Program.cs).
         services.AddScoped<IAuthorizationHandler, CampaignAuthorizationHandler>();
-        services.AddSingleton<IAuthorizationMiddlewareResultHandler, CampaignAuthorizationResultHandler>();
 
         return services;
     }
