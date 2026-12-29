@@ -13,7 +13,7 @@ using Npgsql;
 namespace DragonsKeep.Api.Characters;
 
 /// <summary>
-/// Les personnages d'une campagne : rattacher le sien, et la fiche de groupe. Les routes contiennent {campaignId} :
+/// Les personnages d'une campagne : rattacher le sien, la fiche de groupe, et détacher. Les routes contiennent {campaignId} :
 /// elles utilisent les politiques des campagnes (un non-membre reçoit 404).
 /// </summary>
 public static class CampaignCharacterEndpoints
@@ -32,6 +32,10 @@ public static class CampaignCharacterEndpoints
         group.MapPost("", AttachCharacterAsync)
             .WithSummary("Attach one of your finalized characters to a campaign you play in: one per player, "
                 + "on the campaign's ruleset. Players only.")
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        group.MapDelete("/{characterId:guid}", DetachCharacterAsync)
+            .WithSummary("Detach a character from a campaign: it stays with its owner. Its owner or the game master.")
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -166,6 +170,47 @@ public static class CampaignCharacterEndpoints
 
         var details = CharacterEndpoints.CharacterRow.From(character);
         return TypedResults.Ok(await CharacterEndpoints.ToDetailsAsync(details, db, rulesets, cancellationToken));
+    }
+
+    /// <summary>
+    /// La politique Member a vérifié l'appartenance à la campagne ; la règle « propriétaire ou MJ » est vérifiée ici,
+    /// parce qu'elle dépend du personnage (section 6.3). Rien n'est supprimé : seul campaign_id est remis à null.
+    /// </summary>
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DetachCharacterAsync(
+        Guid campaignId,
+        Guid characterId,
+        ClaimsPrincipal principal,
+        HttpContext httpContext,
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        // Un personnage qui n'est pas dans cette campagne n'existe pas pour elle : 404.
+        var character = await db.Characters
+            .SingleOrDefaultAsync(c => c.Id == characterId && c.CampaignId == campaignId, cancellationToken);
+        if (character is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        // Un autre joueur voit le personnage dans la fiche de groupe, mais ne peut pas le retirer : 403.
+        if (character.OwnerId != principal.GetUserId() && httpContext.GetCampaignRole() != CampaignRole.Gm)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "Only the character's owner or the game master can detach it.");
+        }
+
+        character.CampaignId = null;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict("The character has changed since it was read. Reload it and try again.");
+        }
+
+        return TypedResults.NoContent();
     }
 
     private static ProblemHttpResult Conflict(string title) =>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using DragonsKeep.Api.Characters;
 using DragonsKeep.Api.Tests.Infrastructure;
+using DragonsKeep.Infrastructure.Characters;
 using DragonsKeep.Rules;
 
 namespace DragonsKeep.Api.Tests;
@@ -122,6 +123,73 @@ public sealed class CampaignCharacterEndpointsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.Client.GetAsync($"/api/characters/{character.Id}")).StatusCode);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Detach_ByTheOwnerOrTheGameMaster_GivesTheCharacterBack(bool byGameMaster)
+    {
+        var (gm, owner, _, campaignId) = await CreatePartyAsync();
+        var character = await owner.CreateReadyCharacterAsync();
+        (await owner.AttachAsync(campaignId, character.Id)).EnsureSuccessStatusCode();
+
+        var response = await DetachAsync(byGameMaster ? gm : owner, campaignId, character.Id);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await ListAsync(gm, campaignId));
+        // Le personnage reste à son propriétaire, intact, et peut être rattaché à nouveau.
+        var read = await owner.GetCharacterAsync(character.Id);
+        Assert.Null(read.CampaignId);
+        Assert.Equal(CharacterStatus.Ready, read.Status);
+        Assert.Equal(HttpStatusCode.OK, (await owner.AttachAsync(campaignId, character.Id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Detach_ByAnotherPlayer_IsForbidden()
+    {
+        var (gm, owner, otherPlayer, campaignId) = await CreatePartyAsync();
+        var character = await owner.CreateReadyCharacterAsync();
+        (await owner.AttachAsync(campaignId, character.Id)).EnsureSuccessStatusCode();
+
+        var response = await DetachAsync(otherPlayer, campaignId, character.Id);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Single(await ListAsync(gm, campaignId));
+    }
+
+    [Fact]
+    public async Task Detach_ACharacterNotInTheCampaign_IsNotFound()
+    {
+        var (gm, owner, _, campaignId) = await CreatePartyAsync();
+        var notAttached = await owner.CreateReadyCharacterAsync("Not attached");
+        var attached = await owner.CreateReadyCharacterAsync("Attached");
+        (await owner.AttachAsync(campaignId, attached.Id)).EnsureSuccessStatusCode();
+        var otherCampaign = await gm.CreateCampaignAsync("Other");
+        var stranger = await factory.CreateSignedInUserAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await DetachAsync(owner, campaignId, notAttached.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await DetachAsync(owner, campaignId, Guid.CreateVersion7())).StatusCode);
+        // Le MJ d'une autre campagne, avec le bon personnage : il n'est pas dans la sienne.
+        Assert.Equal(HttpStatusCode.NotFound, (await DetachAsync(gm, otherCampaign.Id, attached.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await DetachAsync(stranger, campaignId, attached.Id)).StatusCode);
+        Assert.Single(await ListAsync(gm, campaignId));
+    }
+
+    [Fact]
+    public async Task DeletingTheCampaign_DetachesItsCharacters()
+    {
+        var (gm, owner, _, campaignId) = await CreatePartyAsync();
+        var character = await owner.CreateReadyCharacterAsync();
+        (await owner.AttachAsync(campaignId, character.Id)).EnsureSuccessStatusCode();
+
+        (await gm.Client.DeleteAsync($"/api/campaigns/{campaignId}")).EnsureSuccessStatusCode();
+
+        var read = await owner.GetCharacterAsync(character.Id);
+        Assert.Null(read.CampaignId);
+        Assert.Equal(CharacterStatus.Ready, read.Status);
+        var summary = Assert.Single((await owner.Client.GetFromJsonAsync<List<CharacterSummary>>("/api/characters", RulesJson.Options))!);
+        Assert.Null(summary.Campaign);
+    }
+
     /// <summary>Une campagne sur la version courante, son MJ, et deux joueurs entrés par invitation.</summary>
     private async Task<(SignedInUser Gm, SignedInUser Owner, SignedInUser OtherPlayer, Guid CampaignId)> CreatePartyAsync()
     {
@@ -134,6 +202,9 @@ public sealed class CampaignCharacterEndpointsTests(ApiFactory factory)
         await gm.InvitePlayerAsync(campaign.Id, otherPlayer);
         return (gm, owner, otherPlayer, campaign.Id);
     }
+
+    private static Task<HttpResponseMessage> DetachAsync(SignedInUser user, Guid campaignId, Guid characterId) =>
+        user.Client.DeleteAsync($"/api/campaigns/{campaignId}/characters/{characterId}");
 
     private static async Task<List<CampaignCharacter>> ListAsync(SignedInUser member, Guid campaignId)
     {

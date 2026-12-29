@@ -34,7 +34,8 @@ public static class CampaignEndpoints
             .RequireAuthorization(CampaignPolicies.Member)
             .ProducesProblem(StatusCodes.Status404NotFound);
         group.MapDelete("/{campaignId:guid}", DeleteCampaignAsync)
-            .WithSummary("Delete a campaign permanently, with its memberships. Game master only.")
+            .WithSummary("Delete a campaign permanently, with its memberships. Its characters are detached and stay with "
+                + "their owners. Game master only.")
             .RequireAuthorization(CampaignPolicies.Gm)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -147,6 +148,7 @@ public static class CampaignEndpoints
     {
         // Un seul DELETE SQL, sans charger la campagne. Seule la ligne de campaigns est supprimée :
         // membres (et plus tard invitations, cartes, sessions) partent par ON DELETE CASCADE (point d'extension 3).
+        // Les personnages, eux, sont détachés (ON DELETE SET NULL) : ils appartiennent à leurs joueurs.
         var deleted = await db.Campaigns
             .Where(c => c.Id == campaignId)
             .ExecuteDeleteAsync();
