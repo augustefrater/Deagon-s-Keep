@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using DragonsKeep.Api.Characters;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Characters;
 using DragonsKeep.Rules;
+using DragonsKeep.Rules.Characters;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DragonsKeep.Api.Tests.Infrastructure;
@@ -42,6 +44,8 @@ internal static class CharacterHelpers
         }
         """;
 
+    public static CharacterBuild ElfBard() => JsonSerializer.Deserialize<CharacterBuild>(ElfBardBuild, RulesJson.Options)!;
+
     /// <summary>Crée un personnage via l'API : un brouillon au build vide, sur la version courante des règles.</summary>
     public static async Task<CharacterDetails> CreateCharacterAsync(this SignedInUser owner, string name = "Test Character")
     {
@@ -49,6 +53,18 @@ internal static class CharacterHelpers
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await response.ReadCharacterAsync();
     }
+
+    /// <summary>GET /api/characters/{id}, qui doit répondre 200.</summary>
+    public static async Task<CharacterDetails> GetCharacterAsync(this SignedInUser viewer, Guid characterId)
+    {
+        var response = await viewer.Client.GetAsync($"/api/characters/{characterId}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.ReadCharacterAsync();
+    }
+
+    /// <summary>PUT /api/characters/{id}/build, le build écrit avec les options du moteur (le format du JSON stocké).</summary>
+    public static Task<HttpResponseMessage> PutBuildAsync(this SignedInUser user, Guid characterId, CharacterBuild build, uint version) =>
+        user.Client.PutAsJsonAsync($"/api/characters/{characterId}/build", new { build, version }, RulesJson.Options);
 
     /// <summary>
     /// Relu avec les options strictes du moteur : un champ de la réponse absent du contrat (CharacterDetails)

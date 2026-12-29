@@ -18,6 +18,13 @@ public sealed record CreateCharacterRequest(string Name);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record UpdateCharacterRequest(uint Version, string? Name = null, string? Notes = null);
 
+/// <summary>Le build entier, qui remplace celui du brouillon, et la version lue.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ReplaceBuildRequest(CharacterBuild Build, uint Version);
+
+/// <summary>Les 6 valeurs tirées, à répartir dans <c>abilityScores.base</c>.</summary>
+public sealed record AbilityRollsResponse(IReadOnlyList<int> Rolled);
+
 /// <summary>
 /// Une ligne de la liste « mes personnages ». <c>Species</c> et <c>Class</c> sont des slugs, null tant qu'ils ne
 /// sont pas choisis ; le client a leurs noms par /api/rules.

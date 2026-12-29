@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
-using System.Text.Json;
 using DragonsKeep.Api.Authorization;
 using DragonsKeep.Api.Characters;
 using DragonsKeep.Api.Tests.Infrastructure;
@@ -112,7 +111,7 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         var character = await owner.CreateCharacterAsync();
         await factory.UpdateCharacterAsync(character.Id, c =>
         {
-            c.Build = ElfBard();
+            c.Build = CharacterHelpers.ElfBard();
             c.CampaignId = campaign.Id;
         });
 
@@ -131,11 +130,11 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         var created = await owner.CreateCharacterAsync("Aria");
         await factory.UpdateCharacterAsync(created.Id, c =>
         {
-            c.Build = ElfBard();
+            c.Build = CharacterHelpers.ElfBard();
             c.Notes = "Owes a favour to the temple.";
         });
 
-        var character = await GetAsync(owner, created.Id);
+        var character = await owner.GetCharacterAsync(created.Id);
 
         Assert.Equal("Owes a favour to the temple.", character.Notes);
         Assert.Empty(character.Errors);
@@ -157,14 +156,14 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         var created = await owner.CreateCharacterAsync("Aria");
         await factory.UpdateCharacterAsync(created.Id, c =>
         {
-            c.Build = ElfBard();
+            c.Build = CharacterHelpers.ElfBard();
             c.CampaignId = campaign.Id;
             c.Notes = "Secretly a dragon.";
         });
 
         foreach (var viewer in new[] { gm, otherPlayer })
         {
-            var character = await GetAsync(viewer, created.Id);
+            var character = await viewer.GetCharacterAsync(created.Id);
 
             Assert.Equal(("Aria", campaign.Id), (character.Name, character.CampaignId));
             Assert.Null(character.Notes);
@@ -248,7 +247,7 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         Assert.Equal(("Aria Dawnwhisper", "Owes a favour."), (updated.Name, updated.Notes));
         Assert.NotEqual(created.Version, updated.Version);
         // La réponse est ce qui est enregistré.
-        var read = await GetAsync(owner, created.Id);
+        var read = await owner.GetCharacterAsync(created.Id);
         Assert.Equal((updated.Name, updated.Notes, updated.Version), (read.Name, read.Notes, read.Version));
     }
 
@@ -282,7 +281,7 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var read = await GetAsync(owner, created.Id);
+        var read = await owner.GetCharacterAsync(created.Id);
         Assert.Equal(("Aria", "From the other tab."), (read.Name, read.Notes));
     }
 
@@ -333,7 +332,7 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         await gm.InvitePlayerAsync(campaign.Id, otherPlayer);
         var created = await owner.CreateCharacterAsync("Aria");
         await factory.UpdateCharacterAsync(created.Id, c => c.CampaignId = campaign.Id);
-        var version = (await GetAsync(owner, created.Id)).Version;
+        var version = (await owner.GetCharacterAsync(created.Id)).Version;
 
         // Les membres de la campagne voient le personnage : 403. Les autres ne le voient pas : 404.
         foreach (var (user, expected) in new[] { (gm, HttpStatusCode.Forbidden), (otherPlayer, HttpStatusCode.Forbidden), (stranger, HttpStatusCode.NotFound) })
@@ -342,7 +341,7 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
             Assert.Equal(expected, (await user.Client.DeleteAsync($"/api/characters/{created.Id}")).StatusCode);
         }
 
-        var read = await GetAsync(owner, created.Id);
+        var read = await owner.GetCharacterAsync(created.Id);
         Assert.Equal(("Aria", version), (read.Name, read.Version));
     }
 
@@ -373,16 +372,6 @@ public sealed class CharacterEndpointsTests(ApiFactory factory)
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.False(await db.Characters.AnyAsync(c => c.Id == created.Id));
-    }
-
-    private static CharacterBuild ElfBard() =>
-        JsonSerializer.Deserialize<CharacterBuild>(CharacterHelpers.ElfBardBuild, RulesJson.Options)!;
-
-    private static async Task<CharacterDetails> GetAsync(SignedInUser viewer, Guid characterId)
-    {
-        var response = await viewer.Client.GetAsync($"/api/characters/{characterId}");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return await response.ReadCharacterAsync();
     }
 
     private static Task<HttpResponseMessage> PatchAsync(SignedInUser user, Guid characterId, object body) =>

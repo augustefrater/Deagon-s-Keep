@@ -7,6 +7,7 @@ using DragonsKeep.Api.Campaigns;
 using DragonsKeep.Api.Characters;
 using DragonsKeep.Api.OpenApi;
 using DragonsKeep.Api.Rules;
+using DragonsKeep.Dice;
 using DragonsKeep.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,8 @@ builder.Services.AddJoinRateLimiting();
 // Les règles d'une version, gardées en mémoire pour évaluer les personnages (une version ne change jamais).
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<RulesetCache>();
+// Tous les tirages du serveur passent par IDiceRoller : les tests peuvent la remplacer par des valeurs fixées.
+builder.Services.AddSingleton<IDiceRoller, CryptoDiceRoller>();
 
 // Le front web n'est pas servi depuis le même site que l'API : on autorise explicitement son origine.
 // Les jetons passent dans l'en-tête Authorization (pas de cookie), donc AllowCredentials est inutile.

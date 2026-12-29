@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using DragonsKeep.Api.Auth;
 using DragonsKeep.Api.Rules;
+using DragonsKeep.Dice;
 using DragonsKeep.Infrastructure;
 using DragonsKeep.Infrastructure.Characters;
 using DragonsKeep.Infrastructure.Rules;
@@ -51,6 +52,20 @@ public static class CharacterEndpoints
             .RequireAuthorization(CharacterPolicies.Own)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapPut("/{characterId:guid}/build", ReplaceBuildAsync)
+            .WithSummary("Replace the build of a draft, at level 1. Saved even with errors, which are returned; "
+                + "server-rolled values are kept from the stored build. Owner only, with the version last read.")
+            .RequireAuthorization(CharacterPolicies.Own)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        group.MapPost("/{characterId:guid}/ability-rolls", RollAbilityScoresAsync)
+            .WithSummary("Roll the 6 ability scores (4d6, keep the best 3) of a draft using the roll method. "
+                + "Once only. Owner only.")
+            .RequireAuthorization(CharacterPolicies.Own)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         return routes;
     }
@@ -270,10 +285,117 @@ public static class CharacterEndpoints
         return deleted == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
     }
 
+    /// <summary>
+    /// Écriture absolue, comme PATCH. Les erreurs du moteur n'empêchent pas l'enregistrement : un brouillon se
+    /// construit étape par étape, et seule la finalisation exigera zéro erreur.
+    /// </summary>
+    private static async Task<Results<Ok<CharacterDetails>, ValidationProblem, NotFound, ProblemHttpResult>> ReplaceBuildAsync(
+        Guid characterId,
+        ReplaceBuildRequest request,
+        AppDbContext db,
+        RulesetCache rulesets,
+        CancellationToken cancellationToken)
+    {
+        // Création au niveau 1 seulement (section 6.6). Le moteur accepte jusqu'au niveau 20 : evaluate et la
+        // montée de niveau en ont besoin. Level reste donc 1 pour un brouillon : c'est level-up qui le réécrira.
+        if (request.Build.Classes.Sum(c => c.Levels.Count) > 1)
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["build.classes"] = ["A character is created at level 1: it gains levels once finalized."],
+            });
+        }
+
+        var character = await db.Characters.SingleOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (character.Status != CharacterStatus.Draft)
+        {
+            return NotADraft();
+        }
+
+        if (character.Version != request.Version)
+        {
+            return StaleVersion();
+        }
+
+        // Un nouveau record : EF voit le changement de référence et réécrit la colonne jsonb.
+        character.Build = ServerManagedFields.KeepStored(request.Build, character.Build);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return StaleVersion();
+        }
+
+        return TypedResults.Ok(await ToDetailsAsync(CharacterRow.From(character), db, rulesets, cancellationToken));
+    }
+
+    /// <summary>
+    /// Pas de version dans la requête : il n'y a rien à fusionner, on tire ou on refuse. La protection contre deux
+    /// tirages vient de xmin : si deux requêtes lisent le build sans valeurs tirées, la seconde à écrire échoue (409).
+    /// </summary>
+    private static async Task<Results<Ok<AbilityRollsResponse>, NotFound, ProblemHttpResult>> RollAbilityScoresAsync(
+        Guid characterId,
+        AppDbContext db,
+        IDiceRoller dice,
+        CancellationToken cancellationToken)
+    {
+        var character = await db.Characters.SingleOrDefaultAsync(c => c.Id == characterId, cancellationToken);
+        if (character is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (character.Status != CharacterStatus.Draft)
+        {
+            return NotADraft();
+        }
+
+        if (character.Build.AbilityScores is not { Method: AbilityScoreMethod.Roll } scores)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Choose the roll method for the ability scores before rolling.");
+        }
+
+        if (scores.Rolled is not null)
+        {
+            return AlreadyRolled();
+        }
+
+        var rolled = dice.RollAbilityScores();
+        character.Build = character.Build with { AbilityScores = scores with { Rolled = rolled } };
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Une autre écriture est passée entre-temps, peut-être un autre tirage : celui-ci n'est pas gardé.
+            return AlreadyRolled();
+        }
+
+        return TypedResults.Ok(new AbilityRollsResponse(rolled));
+    }
+
     /// <summary>Le nom, déjà débarrassé de ses espaces : null s'il est valide.</summary>
     private static string? NameError(string name) => name.Length is 0 or > Character.NameMaxLength
         ? $"The character name must contain between 1 and {Character.NameMaxLength} characters."
         : null;
+
+    private static ProblemHttpResult NotADraft() => TypedResults.Problem(
+        statusCode: StatusCodes.Status409Conflict,
+        title: "The character is finalized: its build can no longer change.");
+
+    private static ProblemHttpResult AlreadyRolled() => TypedResults.Problem(
+        statusCode: StatusCodes.Status409Conflict,
+        title: "The ability scores have already been rolled for this character.");
 
     private static ProblemHttpResult StaleVersion() => TypedResults.Problem(
         statusCode: StatusCodes.Status409Conflict,
